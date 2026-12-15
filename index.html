@@ -10,7 +10,7 @@
      export embeds Three.js base64-encoded and decodes it at runtime; without
      these the library never loads and the page false-positives its WebGL
      fallback. No third-party scripts are loaded either way. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://api.open-meteo.com; font-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://api.open-meteo.com https://byhocfzwlbhzmkusnflx.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'none'">
 <link rel="icon" href="data:,">
 <title>တောအုပ် · Forest</title>
 <style>
@@ -84,6 +84,17 @@
   input[type=range]{flex:1;min-height:44px;accent-color:#7cb342}
   input[type=number]{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
     background:rgba(255,255,255,.08);color:#fff;padding:6px 10px;font-size:14px;font-family:inherit;min-width:0}
+  .acctInput{width:100%;min-height:46px;border-radius:11px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08);color:#fff;padding:8px 12px;font-size:15px;
+    font-family:inherit;margin-top:8px}
+  .acctInput::placeholder{color:rgba(232,243,226,.55)}
+  .dangerBtn{width:100%;min-height:44px;border-radius:13px;border:1px solid rgba(239,154,154,.6);
+    background:rgba(183,28,28,.28);color:#ffcdd2;font-size:13.5px;font-weight:600;margin-top:8px}
+  .dangerBtn.armed{background:rgba(183,28,28,.85);color:#fff;border-color:#ef9a9a}
+  #acctMsg{white-space:pre-line}
+  #acctMsg.err{color:#ffccbc}
+  #acctMsg.ok{color:#c5e1a5}
+  button[disabled]{opacity:.55}
   .bigBtn{width:100%;min-height:46px;border-radius:13px;border:1px solid #9ccc65;background:#2e7d32;
     color:#fff;font-size:14.5px;font-weight:700;margin-top:8px}
   .ghostBtn{width:100%;min-height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.25);
@@ -185,12 +196,36 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
 </div>
 
 <div id="hint" class="chip">1 km × 1 km တောကြီးပါ · ဘယ်ဘက်တုတ်နဲ့ လျှောက်၊ ဆွဲပြီး လှည့်ကြည့်ပါ<br>
-🌿 တောလမ်းနဲ့ ချောင်းအတိုင်း လျှောက်သွားရှာပါ · ထွက်သွားရင် ဒီနေရာကပဲ ပြန်ဖွင့်ပါမယ်</div>
+🌿 လမ်းလျှောက်ရင် တောကောင်တွေ တစ်ကောင်စ နှစ်ကောင်စ ကျိုးကြားကျိုးကြား တွေ့ရပါမယ်</div>
 
 <aside id="panel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="ဆက်တင်">
   <button class="iconBtn" id="closePanel" aria-label="ပိတ်ရန်">✕</button>
   <h2>🌲 တောအုပ် ဆက်တင်</h2>
   <p id="lodStats">—</p>
+
+  <h3>👤 Account &amp; Sync</h3>
+  <p id="acctStatus">Account မဝင်ရသေးပါဘူး — login မဝင်ဘဲလည်း ကစားလို့ရပါတယ်။</p>
+  <div id="acctOut">
+    <input class="acctInput" id="acctEmail" type="email" autocomplete="email"
+      inputmode="email" placeholder="Email" aria-label="Email">
+    <input class="acctInput" id="acctPass" type="password"
+      autocomplete="current-password" placeholder="Password (အနည်းဆုံး ၆ လုံး)"
+      aria-label="Password">
+    <button class="bigBtn" id="signInBtn">🔑 Login ဝင်ရန်</button>
+    <button class="ghostBtn" id="signUpBtn">✨ Account အသစ် ဖွင့်ရန်</button>
+    <button class="ghostBtn" id="resetPassBtn">Password မေ့သွားရင် reset email ပို့ရန်</button>
+    <p>AI Studio Demo နဲ့ account တစ်ခုတည်းပဲ သုံးလို့ရပါတယ် — email + password တူတူပါပဲ။
+    Login ဝင်ထားရင် နေရာ၊ စူးစမ်းမှတ်တမ်း၊ တွေ့ရှိမှုတွေနဲ့ ဆက်တင်တွေကို cloud မှာ
+    sync လုပ်ပေးပြီး ဖုန်းပြောင်း/ဖျက်မိလည်း ပြန်ရပါမယ်။ ကိုယ့်သီချင်းဖိုင်နဲ့
+    ဓာတ်ပုံတွေကတော့ cloud မတင်ပါဘူး။</p>
+  </div>
+  <div id="acctIn" hidden>
+    <p id="syncStatus">☁️ Sync အခြေအနေ စစ်နေပါတယ်…</p>
+    <button class="bigBtn" id="syncNowBtn">☁️ အခု Sync လုပ်ရန်</button>
+    <button class="ghostBtn" id="signOutBtn">🚪 Logout ထွက်ရန်</button>
+    <button class="dangerBtn" id="deleteCloudBtn">🗑️ Cloud data ဖျက်ရန်</button>
+  </div>
+  <p id="acctMsg" role="status"></p>
 
   <h3>ကြည့်ရှုနည်း</h3>
   <div class="seg" id="modeSeg">
@@ -208,7 +243,7 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
   <p id="journalCount">—</p>
   <div id="journalList"></div>
   <p id="walkStats"></p>
-  <p>နေရာတွေနဲ့ အကောင်လေးတွေကို ကိုယ်တိုင်လမ်းလျှောက်/ပျံဝဲပြီး ရှာတွေ့မှ မှတ်တမ်းမှာ ပွင့်လာပါမယ် — မြေပုံအမှတ်အသား မပြထားပါဘူး။ တောလမ်း၊ ချောင်းနဲ့ မြူခိုးလေးတွေကို လမ်းညွှန်အဖြစ် သုံးပါ။</p>
+  <p>နေရာတွေနဲ့ တောကောင်တွေကို ကိုယ်တိုင်လမ်းလျှောက်/ပျံဝဲပြီး ရှာတွေ့မှ မှတ်တမ်းမှာ ပွင့်လာပါမယ် — မြေပုံအမှတ်အသား မပြထားပါဘူး။ လမ်းသွားရင် မြွေ၊ ကျား၊ မျောက်၊ ယုန်၊ ငှက်အပါအဝင် တောကောင်အမျိုးမျိုး တစ်ကောင်စ နှစ်ကောင်စ ကျိုးကြားကျိုးကြား ပေါ်လာပါမယ်။ ရေစပ်မှာ ဖား၊ လိပ်၊ ဖျံတို့ ပိုတွေ့ရပြီး ညဘက်မှာ ဇီးကွက်နဲ့ လင်းနို့တွေ ထွက်လာပါမယ်။</p>
   <p>ထွက်သွားပြီး ပြန်ဖွင့်ရင် နောက်ဆုံးရောက်တဲ့နေရာကနေပဲ ပြန်ပြပါမယ် — အစပြန်မပို့ပါဘူး။ ဝင်ပေါက်ပြန်သွားချင်ရင်သာ ဒီခလုတ်ကို နှိပ်ပါ။</p>
 
   <h3>အချိန်</h3>
@@ -230,7 +265,7 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
 
   <p id="weatherStatus">🌡️ ရာသီဥတု စစ်နေပါတယ်…</p>
   <button class="ghostBtn" id="locateBtn">📍 ကိုယ့်နေရာက ရာသီဥတု သုံးရန်</button>
-  <p>🔒 <b>ကိုယ်ရေးကိုယ်တာ</b> — နေရာရှာတာက ခလုတ်နှိပ်မှသာ လုပ်ပါတယ်၊ အလိုအလျောက် မရှာပါဘူး။ ရာသီဥတုရဖို့ latitude/longitude ကိုသာ Open-Meteo ဆီ ပို့ပါတယ်။ တခြားဘာမှ အပြင်ကို မတင် (upload) ပါဘူး — ကိုယ့်သီချင်းဖိုင်၊ ဓာတ်ပုံနဲ့ သိမ်းထားတဲ့နေရာတွေက ဒီဖုန်းထဲမှာပဲ ရှိပါတယ်။</p>
+  <p>🔒 <b>ကိုယ်ရေးကိုယ်တာ</b> — နေရာရှာတာက ခလုတ်နှိပ်မှသာ လုပ်ပါတယ်၊ အလိုအလျောက် မရှာပါဘူး။ ရာသီဥတုရဖို့ latitude/longitude ကိုသာ Open-Meteo ဆီ ပို့ပါတယ်။ Account login မဝင်ထားရင် တခြားဘာမှ အပြင်ကို မတင် (upload) ပါဘူး။ Login ဝင်ထားမှသာ နေရာ၊ စူးစမ်းမှတ်တမ်း၊ တွေ့ရှိမှု၊ ဆက်တင်နဲ့ ကစားမှတ်တမ်းတွေကို ကိုယ့် Supabase cloud ထဲ sync လုပ်ပါတယ် (အပေါ်က Account &amp; Sync မှာ အချိန်မရွေး ဖျက်နိုင်ပါတယ်)။ ကိုယ့်သီချင်းဖိုင်နဲ့ ဓာတ်ပုံတွေကတော့ ဘယ်တော့မှ cloud မတင်ပါဘူး — ဒီဖုန်းထဲမှာပဲ ရှိပါတယ်။</p>
   <p>အချိန်မှန်နဲ့ ရာသီဥတုအမှန်က မူလအတိုင်း ဖွင့်ထားပါတယ် — နေထွက်/နေဝင်နဲ့ မိုး/တိမ်/မြူ/လေတို့က တကယ့်အခြေအနေအတိုင်း ပြောင်းနေပါမယ်။ နေရာမရွေးထားရင် ရေစကြိုမြို့ (မကွေး) ရာသီဥတုကို သုံးပါတယ်။ ကိုယ်တိုင် ပြောင်းချင်ရင် အပေါ်က ခလုတ်တွေနဲ့ ပြောင်းနိုင်ပါတယ်။</p>
 
   <h3>တောအုပ် (1 km × 1 km)</h3>
@@ -264,7 +299,7 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
   <div class="row"><label>အသံအကျယ်</label>
     <input type="range" id="volume" min="0" max="100" value="70">
     <span class="val" id="volumeVal">70%</span></div>
-  <p>ငှက်တွေ ပျံဝဲနေမယ်၊ ကိုင်းပေါ်က ငှက်လေးတွေ အမွေးသပ်လိုက် ပျံထွက်လိုက် ပြန်နားလိုက် လုပ်နေမယ်၊ လိပ်ပြာတွေ ပန်းပေါ် နားလိုက် ပျံလိုက်၊ ယုန်လေးတွေ မြက်စားလိုက် ခုန်ပေါက်လိုက်၊ သမင်တွေ မြက်စားနေပါမယ်။ အနီးကပ် သွားရင် ငှက်တွေ လန့်ပျံပြီး ယုန်နဲ့ သမင်တွေ ရှောင်ပြေးပါမယ်။ ညဘက်ဆို ပိုးစုန်းကြူးလေးတွေပါ ထွက်လာပါမယ်။ အသံအားလုံးကို စက်ထဲမှာပဲ တိုက်ရိုက်ဖန်တီးတာမို့ ဖိုင်ဒေါင်းစရာ မလိုပါဘူး။</p>
+  <p>လမ်းလျှောက်/ပျံဝဲသွားရင် တောကောင်အမျိုးမျိုး တစ်ကောင်စ နှစ်ကောင်စ ကျိုးကြားကျိုးကြား ပေါ်လာပါမယ် — မြွေ လမ်းဖြတ်ကူးတာ၊ ကျား အဝေးက ကြည့်ပြီး တောထဲ ပျောက်သွားတာ၊ မျောက် ကိုင်းကူးတာ၊ ယုန် လန့်ခုန်ပြေးတာ၊ ငှက် ကိုင်းပေါ်က လန့်ပျံတာ စသဖြင့် မျိုးစိတ်အလိုက် အပြုအမူ ကွဲပါတယ်။ ဆင်၊ သမင်၊ တောဝက်၊ ဝက်ဝံ၊ ကျားသစ်၊ မြေခွေး၊ ရှဉ့်၊ ဖြူကောင်၊ ဒေါင်း၊ အောက်ချင်းငှက်၊ ဇီးကွက်၊ လင်းနို့၊ ဖား၊ လိပ်ပြာ၊ ပုစဉ်းရင်ကွဲ၊ လိပ်၊ မျောက်လွှဲကျော်၊ သင်းခွေချပ်နဲ့ တခြားတောကောင်တွေလည်း ပါပါတယ်။ အနီးကပ်သွားရင် အများစုက အေးအေးဆေးဆေး ရှောင်ပေးပါမယ်။ အသံဖွင့်ထားရင် အကွာအဝေးအလိုက် မြွေဟောက်သံ၊ ကျားဟိန်းသံ၊ မျောက်သံ၊ ငှက်သံတွေ ကြားရပါမယ်။ အသံအားလုံးကို စက်ထဲမှာပဲ တိုက်ရိုက်ဖန်တီးတာမို့ ဖိုင်ဒေါင်းစရာ မလိုပါဘူး။</p>
 
   <h3>🎵 သီချင်း</h3>
   <div class="row"><label>နောက်ခံသံစဉ် (စက်ထဲက ဖန်တီး)</label>
@@ -2081,6 +2116,79 @@ function buildForest(){
     rPath.push(new THREE.Vector3(gateX+8,0,gateZ+14));
     g.add(ribbon(rPath,2.3,0.06,
       new THREE.MeshStandardMaterial({map:pathTex,roughness:1}),0.55));
+    /* subtle clues only: weathered stone fragments, the odd broken pillar
+       and faint overgrown paving slabs along the old path, all slightly
+       denser the nearer the ruins — still a discovery, no marker */
+    var clueSlabs=[],clueFrags=[],cluePillars=[];
+    for(var cpi=2;cpi<rPath.length-2;cpi++){
+      var cf2=cpi/(rPath.length-1);          /* 0 far -> 1 at the gate */
+      var cp=rPath[cpi],cpNext=rPath[cpi+1];
+      var cAng=Math.atan2(cpNext.x-cp.x,cpNext.z-cp.z);
+      if(rng()<0.10+0.38*cf2*cf2)           /* overgrown paving slab */
+        clueSlabs.push({x:cp.x+(rng()-0.5)*1.2,z:cp.z+(rng()-0.5)*1.2,
+          ry:cAng+(rng()-0.5)*0.35,s:0.8+rng()*0.7});
+      if(rng()<0.16+0.55*cf2*cf2){          /* broken fragment beside path */
+        var side2=rng()<0.5?-1:1,off2=1.6+rng()*2.6;
+        clueFrags.push({
+          x:cp.x+Math.cos(cAng)*off2*side2+(rng()-0.5),
+          z:cp.z-Math.sin(cAng)*off2*side2+(rng()-0.5),
+          ry:rng()*3,s:0.35+rng()*0.85,tilt:(rng()-0.5)*0.7});
+      }
+      if(cf2>0.3&&rng()<0.05+0.30*cf2*cf2){ /* rare broken pillar */
+        var side3=rng()<0.5?-1:1,off3=2.4+rng()*2.2;
+        cluePillars.push({
+          x:cp.x+Math.cos(cAng)*off3*side3,
+          z:cp.z-Math.sin(cAng)*off3*side3,
+          h:0.7+rng()*1.9,fallen:rng()<0.45,ry:rng()*3});
+      }
+    }
+    function clueMesh(geo,list,place){
+      if(!list.length)return;
+      var m=new THREE.InstancedMesh(geo,stoneMat,list.length);
+      m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;
+      list.forEach(function(it,i){
+        place(it);dummy.updateMatrix();
+        m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,tint());});
+      g.add(m);
+    }
+    clueMesh(new THREE.BoxGeometry(1.7,0.14,1.15),clueSlabs,function(it){
+      dummy.position.set(it.x,groundH(it.x,it.z)+0.07,it.z);
+      dummy.rotation.set((rng()-0.5)*0.06,it.ry,(rng()-0.5)*0.06);
+      dummy.scale.set(it.s,1,it.s);});
+    clueMesh(new THREE.BoxGeometry(1,0.7,1),clueFrags,function(it){
+      dummy.position.set(it.x,groundH(it.x,it.z)+it.s*0.22,it.z);
+      dummy.rotation.set(it.tilt,it.ry,it.tilt*0.7);
+      dummy.scale.set(it.s,it.s,it.s);});
+    var cluePillarGeo=new THREE.CylinderGeometry(0.34,0.42,1,9);
+    cluePillarGeo.translate(0,0.5,0);
+    clueMesh(cluePillarGeo,cluePillars,function(it){
+      dummy.position.set(it.x,groundH(it.x,it.z)-0.05,it.z);
+      dummy.rotation.set(it.fallen?Math.PI/2-0.12:(rng()-0.5)*0.14,
+        it.ry,it.fallen?0.25:(rng()-0.5)*0.14);
+      dummy.scale.set(1,it.h,1);});
+    /* birds occasionally circling far above the towers */
+    var birdGroup=new THREE.Group();g.add(birdGroup);
+    var birdMat=new THREE.MeshBasicMaterial({color:0x26331f,
+      side:THREE.DoubleSide,transparent:true,opacity:0});
+    var ruinBirds=[];
+    for(var rbi2=0;rbi2<6;rbi2++){
+      var bg=new THREE.Group();
+      var body=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.13,0.85),birdMat);
+      bg.add(body);
+      var lw=new THREE.Group(),rw=new THREE.Group();
+      var wingGeo=new THREE.PlaneGeometry(1.7,0.5);
+      wingGeo.translate(0.85,0,0);
+      var wingL=new THREE.Mesh(wingGeo,birdMat);
+      wingL.rotation.x=-Math.PI/2;wingL.scale.x=-1;lw.add(wingL);
+      var wingR=new THREE.Mesh(wingGeo,birdMat);
+      wingR.rotation.x=-Math.PI/2;rw.add(wingR);
+      bg.add(lw);bg.add(rw);birdGroup.add(bg);
+      ruinBirds.push({g:bg,lw:lw,rw:rw,r:22+rng()*14,h:29+rng()*9,
+        phase:rng()*Math.PI*2,speed:0.05+rng()*0.035,
+        flap:5+rng()*2.5});
+    }
+    if(ruinsAnim){ruinsAnim.birds=ruinBirds;ruinsAnim.birdGroup=birdGroup;
+      ruinsAnim.birdMat=birdMat;}
   })();
 
   /* ---- hanging vines and lianas through the forest ---- */
@@ -3067,6 +3175,7 @@ function animateAnimals(t,dt){
   fish.userData.tail.rotation.y=Math.sin(fishT*14)*0.55;
   fish.visible=leap>0.02;
   animateBigAnimals(t,dt,camX,camZ);
+  animateEncounters(t,dt,camX,camZ);
 }
 
 /* ================= tigers, elephants, monkeys ================= */
@@ -3506,6 +3615,1572 @@ function animateBigAnimals(t,dt,camX,camZ){
     });
   });
 }
+/* ================= random wildlife encounters =================
+   Sporadic one-or-two-animal meetings while walking/flying. Every species
+   is pooled once (plus a partner for social species) and hidden until an
+   encounter starts, so the whole Myanmar forest cast costs almost nothing
+   between sightings. Rarity is weighted by species, habitat and time. */
+var ENC_GEO={
+  ball:new THREE.SphereGeometry(1,10,8),
+  cone:new THREE.ConeGeometry(1,1,7),
+  cyl:new THREE.CylinderGeometry(1,1,1,7),
+  box:new THREE.BoxGeometry(1,1,1),
+  circle:new THREE.CircleGeometry(1,14)
+};
+function eMesh(parent,geo,color,sx,sy,sz,x,y,z){
+  var m=new THREE.Mesh(geo,aMat(color));
+  m.scale.set(sx,sy,sz);m.position.set(x||0,y||0,z||0);
+  parent.add(m);return m;
+}
+function eBall(p,c,sx,sy,sz,x,y,z){return eMesh(p,ENC_GEO.ball,c,sx,sy,sz,x,y,z);}
+function eCone(p,c,sx,sy,sz,x,y,z){return eMesh(p,ENC_GEO.cone,c,sx,sy,sz,x,y,z);}
+function eCyl(p,c,sx,sy,sz,x,y,z){return eMesh(p,ENC_GEO.cyl,c,sx,sy,sz,x,y,z);}
+function eBox(p,c,sx,sy,sz,x,y,z){return eMesh(p,ENC_GEO.box,c,sx,sy,sz,x,y,z);}
+function eEyes(head,color,x,y,z,r){
+  [-1,1].forEach(function(s){
+    var e=eBall(head,color||0x191919,r||0.032,r||0.032,r||0.032,s*x,y,z);
+    e.castShadow=false;
+  });
+}
+function eLegs(g,o){
+  var legs=[],hipY=o.legLen,frontZ=o.body[2]*0.62,backZ=-o.body[2]*0.62;
+  [[-1,frontZ],[1,frontZ],[-1,backZ],[1,backZ]].forEach(function(lp,li){
+    var hip=new THREE.Group();
+    hip.position.set(lp[0]*o.body[0]*0.62,hipY,lp[1]);g.add(hip);
+    var upper=eCyl(hip,o.coat,o.legR,o.legLen*0.58,o.legR,0,-o.legLen*0.27,0);
+    upper.castShadow=true;
+    var knee=new THREE.Group();knee.position.y=-o.legLen*0.54;hip.add(knee);
+    eCyl(knee,o.legColor||o.coat,o.legR*0.78,o.legLen*0.5,o.legR*0.78,
+      0,-o.legLen*0.23,0);
+    eBall(knee,o.paw||o.dark||o.coat,o.legR*1.05,o.legR*0.62,o.legR*1.7,
+      0,-o.legLen*0.47,o.legR*0.55);
+    legs.push({hip:hip,knee:knee,front:li<2});
+  });
+  return legs;
+}
+function eTail(g,o){
+  var segs=[],parent=new THREE.Group();
+  parent.position.set(0,o.bodyY+o.body[1]*0.28,-o.body[2]*0.96);g.add(parent);
+  var par=parent,n=o.tailSegs||4,len=(o.tailLen||0.8)/n;
+  for(var i=0;i<n;i++){
+    var seg=new THREE.Group();
+    if(i>0)seg.position.set(0,o.tailLift||-0.03,-len);
+    var r=(o.tailR||0.055)*(o.tail==="bushy"?1+Math.sin(i/(n-1)*Math.PI)*1.15:1-i*0.1);
+    var col=o.tail==="ringed"&&i%2?o.dark:(i===n-1&&o.tailTip?o.tailTip:o.coat);
+    var m;
+    if(o.tail==="flat"){
+      m=eBall(seg,col,r*1.5,r*0.42,len*0.62,0,0,-len*0.5);
+    }else if(o.tail==="bushy"){
+      m=eBall(seg,col,r,r*1.08,len*0.66,0,0,-len*0.5);
+    }else{
+      m=eCyl(seg,col,r,len,r,0,0,-len*0.5);m.rotation.x=Math.PI/2;
+    }
+    m.castShadow=true;par.add(seg);segs.push(seg);par=seg;
+  }
+  if(o.tail==="curl"){
+    var curl=eMesh(par,new THREE.TorusGeometry(0.09,0.028,6,12),o.coat,1,1,1,0,0.03,-0.05);
+    curl.rotation.y=Math.PI/2;
+  }
+  return segs;
+}
+function makeQuadruped(o){
+  var g=new THREE.Group();
+  o.bodyY=o.legLen+o.body[1]*0.52;
+  var body=eBall(g,o.coat,o.body[0],o.body[1],o.body[2],0,o.bodyY,0);
+  body.castShadow=true;
+  if(o.belly)eBall(g,o.belly,o.body[0]*0.82,o.body[1]*0.78,o.body[2]*0.86,
+    0,o.bodyY-o.body[1]*0.34,o.body[2]*0.05);
+  if(o.shoulder)eBall(g,o.coat,o.body[0]*1.04,o.body[1]*1.02,o.body[2]*0.42,
+    0,o.bodyY+o.body[1]*0.12,o.body[2]*0.55);
+  if(o.hump)eBall(g,o.coat,o.body[0]*0.72,o.body[1]*0.62,o.body[2]*0.34,
+    0,o.bodyY+o.body[1]*0.82,o.body[2]*0.42);
+  var head=new THREE.Group();
+  head.position.set(0,o.headY,o.body[2]*0.92+(o.neck||0.12));g.add(head);
+  var skull=eBall(head,o.headColor||o.coat,o.headR,o.headR*0.94,o.headR*1.02,0,0,0);
+  skull.castShadow=true;
+  var mz=o.muzzle||[o.headR*0.62,o.headR*0.52,o.headR*0.85];
+  eBall(head,o.muzzleColor||o.belly||o.coat,mz[0],mz[1],mz[2],
+    0,-o.headR*0.22,o.headR*0.72);
+  eBall(head,o.nose||0x2b211c,mz[0]*0.42,mz[1]*0.36,mz[2]*0.3,
+    0,-o.headR*0.1,o.headR*0.72+mz[2]*0.92);
+  if(o.snoutDisc){
+    var disc=eCyl(head,0x8a6a58,mz[0]*0.78,0.07,mz[0]*0.78,
+      0,-o.headR*0.16,o.headR*0.72+mz[2]*0.98);
+    disc.rotation.x=Math.PI/2;
+  }
+  eEyes(head,0x191919,o.headR*0.58,o.headR*0.24,o.headR*0.78,o.headR*0.15);
+  var ears=[];
+  if(o.ear!=="none")[-1,1].forEach(function(s){
+    var earG=new THREE.Group();
+    earG.position.set(s*o.headR*0.66,o.headR*0.72,-o.headR*0.12);head.add(earG);
+    if(o.ear==="point"){
+      var ear=eCone(earG,o.coat,o.headR*0.34,o.headR*0.95,o.headR*0.2,0,o.headR*0.38,0);
+      ear.rotation.z=s*-0.16;
+      eCone(earG,o.belly||0xe8dcc8,o.headR*0.18,o.headR*0.62,o.headR*0.1,
+        0,o.headR*0.34,o.headR*0.1);
+    }else if(o.ear==="long"){
+      eBall(earG,o.coat,o.headR*0.24,o.headR*0.72,o.headR*0.13,0,o.headR*0.42,0);
+      eBall(earG,0xe8c9a8,o.headR*0.13,o.headR*0.5,o.headR*0.07,0,o.headR*0.42,o.headR*0.08);
+      earG.rotation.z=s*-0.5;
+    }else{
+      eBall(earG,o.coat,o.headR*0.36,o.headR*0.36,o.headR*0.18,0,o.headR*0.16,0);
+      eBall(earG,o.belly||0xe8dcc8,o.headR*0.2,o.headR*0.2,o.headR*0.1,
+        0,o.headR*0.16,o.headR*0.1);
+    }
+    ears.push({g:earG,side:s});
+  });
+  if(o.mask){
+    eBall(head,o.dark,o.headR*0.82,o.headR*0.48,o.headR*0.42,0,o.headR*0.08,o.headR*0.66);
+    eEyes(head,0x0d0d0d,o.headR*0.42,o.headR*0.22,o.headR*0.98,o.headR*0.13);
+  }
+  if(o.tusks)[-1,1].forEach(function(s){
+    var tusk=eCone(head,0xf2ead2,0.035,0.24,0.035,
+      s*mz[0]*0.72,-o.headR*0.42,o.headR*0.72+mz[2]*0.72);
+    tusk.rotation.x=-0.55;tusk.rotation.z=s*0.28;
+  });
+  if(o.horns)[-1,1].forEach(function(s){
+    var horn=new THREE.Group();
+    horn.position.set(s*o.headR*0.72,o.headR*0.62,-o.headR*0.05);head.add(horn);
+    var h1=eCyl(horn,o.hornColor||0xd8c6a5,0.045,0.42,0.045,s*0.13,0.1,0);
+    h1.rotation.z=s*-1.05;
+    var h2=eCone(horn,o.hornColor||0xd8c6a5,0.04,0.38,0.04,s*0.3,0.3,0.02);
+    h2.rotation.z=s*-0.35;
+  });
+  if(o.antlers)[-1,1].forEach(function(s){
+    var ant=new THREE.Group();
+    ant.position.set(s*o.headR*0.48,o.headR*0.78,-o.headR*0.1);head.add(ant);
+    var main=eCyl(ant,0xd8c6a5,0.026,0.62,0.026,s*0.1,0.28,0);
+    main.rotation.z=s*-0.34;
+    for(var ti=0;ti<3;ti++){
+      var tine=eCyl(ant,0xd8c6a5,0.016,0.3,0.016,
+        s*(0.1+ti*0.08),0.24+ti*0.17,0.03);
+      tine.rotation.z=s*-0.95;tine.rotation.x=-0.25;
+    }
+  });
+  if(o.beard)eCone(head,o.dark||o.coat,o.headR*0.3,o.headR*0.8,o.headR*0.24,
+    0,-o.headR*0.82,o.headR*0.55).rotation.x=Math.PI;
+  var legs=eLegs(g,o),tail=eTail(g,o),extra=null;
+  if(o.spots){
+    for(var si=0;si<22;si++){
+      var side=si%2?1:-1,zz=-o.body[2]*0.78+((si*37)%17)/17*o.body[2]*1.56;
+      var yy=o.bodyY+(((si*53)%11)/11-0.32)*o.body[1]*1.15;
+      var spot=eBall(g,o.dark,0.018,0.045+((si*7)%3)*0.014,0.065,
+        side*o.body[0]*0.985,yy,zz);
+      spot.castShadow=false;
+    }
+  }
+  if(o.stripes){
+    for(var bi=0;bi<8;bi++){
+      var band=eBox(g,o.dark,o.body[0]*1.72,o.body[1]*0.72,0.045,
+        0,o.bodyY+o.body[1]*0.34,o.body[2]*0.72-bi*o.body[2]*0.2);
+      band.rotation.x=bi%2?0.12:-0.08;band.castShadow=false;
+    }
+  }
+  if(o.bristles){
+    extra=new THREE.Group();g.add(extra);
+    for(var qi=0;qi<15;qi++){
+      var qz=o.body[2]*0.72-qi*o.body[2]*0.105;
+      var br=eCone(extra,o.dark,0.035,0.24,0.035,
+        ((qi%3)-1)*o.body[0]*0.34,o.bodyY+o.body[1]*0.98,qz);
+      br.rotation.x=-0.5;
+    }
+  }
+  if(o.quills){
+    extra=new THREE.Group();g.add(extra);
+    for(var pi=0;pi<42;pi++){
+      var row=(pi/7)|0,col=pi%7;
+      var pz=o.body[2]*0.55-row*o.body[2]*0.24;
+      var px=(col-3)*o.body[0]*0.27;
+      var py=o.bodyY+o.body[1]*(0.92-Math.abs(col-3)*0.16);
+      var quill=eCone(extra,pi%3?0x3a332c:0xe8e0cc,0.026,0.42,0.026,px,py,pz);
+      quill.rotation.x=-0.95;quill.rotation.z=(col-3)*-0.16;
+    }
+  }
+  if(o.scales){
+    extra=new THREE.Group();g.add(extra);
+    for(var ri=0;ri<7;ri++)for(var ci=0;ci<5;ci++){
+      var sz=o.body[2]*0.72-ri*o.body[2]*0.24;
+      var sx=(ci-2)*o.body[0]*0.36;
+      var sy=o.bodyY+o.body[1]*(0.96-Math.abs(ci-2)*0.2);
+      var plate=eBall(extra,ri%2?0x8a7355:0x77603f,
+        o.body[0]*0.24,0.045,o.body[2]*0.17,sx,sy,sz);
+      plate.rotation.x=0.28;
+    }
+  }
+  g.userData={head:head,legs:legs,tail:tail,ears:ears,body:body,extra:extra,
+    bodyScale:[o.body[0],o.body[1],o.body[2]]};
+  return g;
+}
+function makeSnake(){
+  var g=new THREE.Group(),segs=[];
+  for(var i=0;i<15;i++){
+    var taper=1-Math.abs(i-3)*0.035-(i>9?(i-9)*0.07:0);
+    var seg=eBall(g,i%3===1?0x6d7a35:(i%3===2?0x8a7a42:0x556b2f),
+      0.13*taper,0.095*taper,0.19*taper,0,0.1,-i*0.21);
+    seg.castShadow=true;segs.push(seg);
+    if(i%2===0&&i>0&&i<13)
+      eBall(g,0x3f4d24,0.1*taper,0.035,0.07,0,0.185,-i*0.21);
+  }
+  var head=new THREE.Group();head.position.set(0,0.14,0.18);g.add(head);
+  eBall(head,0x66763a,0.16,0.11,0.24,0,0,0.05);
+  eBall(head,0xa8ad72,0.11,0.07,0.16,0,-0.045,0.14);
+  eEyes(head,0x141414,0.1,0.055,0.16,0.032);
+  var tongue=new THREE.Group();tongue.position.set(0,-0.02,0.3);head.add(tongue);
+  [-1,1].forEach(function(s){
+    var fork=eCyl(tongue,0xc23b4e,0.008,0.2,0.008,s*0.025,0,0.09);
+    fork.rotation.x=Math.PI/2;fork.rotation.y=s*0.22;
+  });
+  tongue.visible=false;
+  g.userData={head:head,segments:segs,tongue:tongue,legs:[],tail:[],ears:[]};
+  return g;
+}
+function makeEncounterRabbit(variant){
+  var g=new THREE.Group(),fur=variant?0xb9a68e:0x8f7d68,cream=0xf3ead9;
+  var body=eBall(g,fur,0.21,0.2,0.3,0,0.27,0);body.castShadow=true;
+  eBall(g,cream,0.16,0.14,0.22,0,0.19,0.05);
+  var head=new THREE.Group();head.position.set(0,0.42,0.27);g.add(head);
+  eBall(head,fur,0.155,0.155,0.155,0,0.03,0.03);
+  eBall(head,cream,0.1,0.085,0.1,0,-0.03,0.1);
+  eBall(head,0xf28ba8,0.032,0.026,0.03,0,0.015,0.2);
+  eEyes(head,0x1a1a1a,0.105,0.07,0.13,0.028);
+  var ears=[];
+  [-1,1].forEach(function(s){
+    var earG=new THREE.Group();earG.position.set(s*0.08,0.15,0);head.add(earG);
+    eBall(earG,fur,0.052,0.25,0.032,0,0.22,-0.02);
+    eBall(earG,0xf4b8c1,0.03,0.18,0.018,0,0.22,0.012);
+    earG.rotation.z=s*-0.14;ears.push({g:earG,side:s});
+    eBall(g,fur,0.07,0.045,0.24,s*0.17,0.05,0.02);
+    eBall(g,cream,0.05,0.04,0.11,s*0.09,0.045,0.3);
+  });
+  eBall(g,0xffffff,0.095,0.095,0.095,0,0.34,-0.31);
+  g.userData={head:head,ears:ears,body:body,legs:[],tail:[]};
+  return g;
+}
+function makeEncounterSquirrel(){
+  var g=new THREE.Group();
+  var body=eBall(g,0xa05a32,0.14,0.18,0.12,0,0.2,0);body.castShadow=true;
+  eBall(g,0xf3e0c8,0.095,0.14,0.085,0,0.18,0.055);
+  var head=new THREE.Group();head.position.set(0,0.42,0.03);g.add(head);
+  eBall(head,0xa05a32,0.11,0.11,0.11,0,0.02,0);
+  eBall(head,0xc47a44,0.062,0.052,0.072,0,-0.02,0.09);
+  eEyes(head,0x1a1a1a,0.078,0.05,0.072,0.027);
+  [-1,1].forEach(function(s){
+    eCone(head,0xa05a32,0.04,0.14,0.04,s*0.062,0.16,0);
+    eCone(head,0x7d4526,0.017,0.1,0.017,s*0.062,0.27,0);
+    eBall(g,0xa05a32,0.04,0.1,0.04,s*0.13,0.22,0.1);
+    eBall(g,0x8a4f2c,0.047,0.04,0.12,s*0.12,0.04,0.05);
+  });
+  var tailG=new THREE.Group();tailG.position.set(0,0.12,-0.11);g.add(tailG);
+  var t1=eBall(tailG,0xb96f3e,0.105,0.28,0.085,0,0.22,-0.08);t1.rotation.x=0.45;
+  var t2=eBall(tailG,0xc97f4a,0.09,0.21,0.075,0,0.47,-0.17);t2.rotation.x=0.9;
+  g.userData={head:head,tail:[tailG],ears:[],legs:[],body:body};
+  return g;
+}
+function makeEncounterFrog(){
+  var g=new THREE.Group();
+  var body=eBall(g,0x4c9a4c,0.16,0.11,0.18,0,0.11,0);body.castShadow=true;
+  eBall(g,0xd8e8b8,0.115,0.075,0.125,0,0.06,0.05);
+  var throat=eBall(g,0xf2ecc8,0.078,0.062,0.072,0,0.065,0.145);
+  [-1,1].forEach(function(s){
+    eBall(g,0x4c9a4c,0.058,0.058,0.058,s*0.09,0.21,0.095);
+    eBall(g,0x1a1a1a,0.03,0.03,0.03,s*0.09,0.235,0.13);
+    eBall(g,0x428a42,0.064,0.075,0.16,s*0.17,0.085,-0.05);
+    eBall(g,0x4c9a4c,0.048,0.032,0.14,s*0.18,0.032,0.125);
+  });
+  g.userData={head:g,extra:throat,legs:[],tail:[],ears:[],body:body};
+  return g;
+}
+function makeTurtle(){
+  var g=new THREE.Group();
+  var shell=eBall(g,0x5d6b3a,0.34,0.2,0.44,0,0.24,0);shell.castShadow=true;
+  eBall(g,0x77854a,0.3,0.16,0.39,0,0.31,-0.02);
+  for(var i=0;i<7;i++){
+    var plate=eBall(g,i%2?0x4c5a30:0x87955a,0.11,0.035,0.13,
+      ((i%3)-1)*0.16,0.455,-0.26+((i/3)|0)*0.24);
+    plate.rotation.x=0.12;
+  }
+  eBall(g,0xd8cf9e,0.29,0.09,0.38,0,0.12,0);
+  var head=new THREE.Group();head.position.set(0,0.2,0.43);g.add(head);
+  eBall(head,0x7a8a52,0.11,0.095,0.16,0,0,0.08);
+  eEyes(head,0x1a1a1a,0.075,0.04,0.16,0.026);
+  var legs=[];
+  [[-0.27,0.27],[0.27,0.27],[-0.27,-0.3],[0.27,-0.3]].forEach(function(lp){
+    var hip=new THREE.Group();hip.position.set(lp[0],0.16,lp[1]);g.add(hip);
+    eBall(hip,0x6d7d48,0.09,0.07,0.14,lp[0]<0?-0.06:0.06,-0.08,0.02);
+    legs.push({hip:hip,knee:hip,front:lp[1]>0});
+  });
+  eCone(g,0x6d7d48,0.05,0.18,0.05,0,0.16,-0.48).rotation.x=-Math.PI/2;
+  g.userData={head:head,legs:legs,tail:[],ears:[],body:shell};
+  return g;
+}
+function eWings(g,color,span,chord,membrane){
+  var wings=[];
+  [-1,1].forEach(function(s){
+    var pivot=new THREE.Group();pivot.position.set(s*0.1,0.1,0.02);g.add(pivot);
+    var mat=membrane?new THREE.MeshStandardMaterial({color:color,roughness:0.9,
+      side:THREE.DoubleSide,transparent:true,opacity:0.92}):aMat(color);
+    var inner=new THREE.Mesh(membrane?ENC_GEO.circle:ENC_GEO.ball,mat);
+    if(membrane){
+      inner.scale.set(span*0.52,chord,1);inner.position.set(s*span*0.48,0,-chord*0.25);
+      inner.rotation.x=-Math.PI/2;inner.rotation.z=s*0.28;
+    }else{
+      inner.scale.set(span*0.5,0.035,chord);inner.position.x=s*span*0.46;
+    }
+    inner.castShadow=true;pivot.add(inner);
+    var outer=new THREE.Group();outer.position.x=s*span*0.88;pivot.add(outer);
+    var tip=new THREE.Mesh(membrane?ENC_GEO.circle:ENC_GEO.ball,mat);
+    if(membrane){
+      tip.scale.set(span*0.42,chord*0.72,1);tip.position.set(s*span*0.36,0,-chord*0.42);
+      tip.rotation.x=-Math.PI/2;tip.rotation.z=s*0.5;
+    }else{
+      tip.scale.set(span*0.42,0.026,chord*0.72);
+      tip.position.set(s*span*0.36,0,-chord*0.28);tip.rotation.y=s*0.22;
+    }
+    tip.castShadow=true;outer.add(tip);
+    wings.push({pivot:pivot,outer:outer,side:s});
+  });
+  return wings;
+}
+function makeOwl(){
+  var g=new THREE.Group();
+  var body=eBall(g,0x7a6248,0.24,0.34,0.22,0,0,0);body.castShadow=true;
+  eBall(g,0xe4d3ae,0.18,0.27,0.15,0,-0.05,0.1);
+  for(var i=0;i<9;i++)
+    eBall(g,0x5d4630,0.035,0.055,0.018,((i%3)-1)*0.09,-0.16+((i/3)|0)*0.15,0.235);
+  var head=new THREE.Group();head.position.set(0,0.36,0.02);g.add(head);
+  eBall(head,0x8a7050,0.25,0.22,0.2,0,0,0);
+  [-1,1].forEach(function(s){
+    eBall(head,0xf0dfba,0.105,0.115,0.045,s*0.095,0.015,0.16);
+    eBall(head,0xd98a2b,0.055,0.055,0.03,s*0.095,0.02,0.2);
+    eBall(head,0x141414,0.03,0.03,0.02,s*0.095,0.02,0.225);
+    var tuft=eCone(head,0x5d4630,0.055,0.2,0.045,s*0.16,0.24,-0.02);
+    tuft.rotation.z=s*-0.28;
+  });
+  eCone(head,0x3a2e22,0.04,0.1,0.04,0,-0.09,0.2).rotation.x=Math.PI/2+0.5;
+  var wings=eWings(g,0x6d543c,0.62,0.24,false);
+  var tailG=new THREE.Group();tailG.position.set(0,-0.3,-0.14);g.add(tailG);
+  eBox(tailG,0x5d4630,0.24,0.035,0.34,0,-0.1,-0.12);
+  var legsG=new THREE.Group();g.add(legsG);
+  [-1,1].forEach(function(s){
+    eCyl(legsG,0xc9a24a,0.02,0.18,0.02,s*0.09,-0.4,0.03);
+    for(var ti=-1;ti<=1;ti++){
+      var toe=eCyl(legsG,0xc9a24a,0.011,0.11,0.011,s*0.09+ti*0.04,-0.49,0.08);
+      toe.rotation.x=Math.PI/2;toe.rotation.y=ti*0.45;
+    }
+  });
+  g.userData={head:head,wings:wings,tail:tailG,legs:legsG,body:body};
+  return g;
+}
+function makeBat(){
+  var g=new THREE.Group();
+  var body=eBall(g,0x5a4a42,0.13,0.16,0.2,0,0,0);body.castShadow=true;
+  eBall(g,0x8a7466,0.09,0.11,0.13,0,-0.04,0.06);
+  var head=new THREE.Group();head.position.set(0,0.13,0.16);g.add(head);
+  eBall(head,0x5a4a42,0.11,0.105,0.11,0,0,0);
+  eBall(head,0x9a7d6d,0.065,0.055,0.07,0,-0.035,0.08);
+  eEyes(head,0x0d0d0d,0.055,0.035,0.09,0.024);
+  [-1,1].forEach(function(s){
+    var ear=eCone(head,0x5a4a42,0.045,0.18,0.03,s*0.075,0.14,-0.02);
+    ear.rotation.z=s*-0.2;
+    eCone(head,0xc9a0a0,0.025,0.11,0.016,s*0.075,0.13,0.005);
+  });
+  var wings=eWings(g,0x4a3a34,0.72,0.3,true);
+  g.userData={head:head,wings:wings,tail:[],legs:[],body:body};
+  return g;
+}
+function makePeacock(){
+  var g=new THREE.Group();
+  var body=eBall(g,0x1450a0,0.24,0.27,0.42,0,0.52,0);body.castShadow=true;
+  eBall(g,0x1a6fc4,0.18,0.2,0.3,0,0.46,0.12);
+  var neck=eCyl(g,0x1450c8,0.085,0.62,0.085,0,0.92,0.34);neck.rotation.x=-0.22;
+  var head=new THREE.Group();head.position.set(0,1.28,0.43);g.add(head);
+  eBall(head,0x1450c8,0.13,0.13,0.14,0,0,0);
+  eBall(head,0xffffff,0.045,0.07,0.03,-0.1,0.02,0.08);
+  eBall(head,0xffffff,0.045,0.07,0.03,0.1,0.02,0.08);
+  eEyes(head,0x101010,0.095,0.03,0.1,0.026);
+  eCone(head,0x8a8f96,0.045,0.2,0.045,0,-0.02,0.19).rotation.x=Math.PI/2+0.15;
+  for(var ci=-1;ci<=1;ci++){
+    eCyl(head,0x1450c8,0.008,0.18,0.008,ci*0.045,0.18,-0.02);
+    eBall(head,0x1a9e8a,0.035,0.045,0.02,ci*0.06,0.29,-0.02);
+  }
+  var wings=eWings(g,0x8a6a42,0.42,0.24,false);
+  wings.forEach(function(w){w.pivot.position.set(w.side*0.18,0.66,-0.02);});
+  var train=new THREE.Group();train.position.set(0,0.58,-0.36);g.add(train);
+  for(var ti=0;ti<9;ti++){
+    var off=(ti-4)*0.09;
+    var feather=eBall(train,ti%2?0x1a7a4a:0x2a9e5a,0.055,0.035,0.85,
+      off,-0.18-Math.abs(ti-4)*0.025,-0.78);
+    feather.rotation.y=off*0.55;feather.rotation.x=0.18;
+    eBall(train,0x1450a0,0.055,0.04,0.09,off*1.7,-0.31,-1.52);
+    eBall(train,0xd9a821,0.035,0.045,0.05,off*1.7,-0.29,-1.55);
+  }
+  var fan=new THREE.Group();fan.position.set(0,0.62,-0.34);fan.visible=false;g.add(fan);
+  for(var fi=0;fi<13;fi++){
+    var a=(fi-6)*0.17;
+    var stem=eCyl(fan,0x2a8a52,0.014,1.35,0.014,
+      Math.sin(a)*0.62,Math.cos(a)*0.62,-0.08-Math.abs(fi-6)*0.018);
+    stem.rotation.z=-a;
+    var eyeX=Math.sin(a)*1.28,eyeY=Math.cos(a)*1.28;
+    eBall(fan,0x1a9e6a,0.11,0.15,0.035,eyeX,eyeY,-0.1);
+    eBall(fan,0xd9a821,0.075,0.105,0.04,eyeX,eyeY,-0.08);
+    eBall(fan,0x1450a0,0.045,0.07,0.045,eyeX,eyeY,-0.06);
+  }
+  var legs=[];
+  [-1,1].forEach(function(s){
+    var hip=new THREE.Group();hip.position.set(s*0.11,0.42,0.05);g.add(hip);
+    eCyl(hip,0x8a8f96,0.026,0.42,0.026,0,-0.2,0);
+    for(var ti2=-1;ti2<=1;ti2++){
+      var toe=eCyl(hip,0x8a8f96,0.012,0.16,0.012,ti2*0.05,-0.42,0.06);
+      toe.rotation.x=Math.PI/2;toe.rotation.y=ti2*0.5;
+    }
+    legs.push({hip:hip,knee:hip,front:true});
+  });
+  g.userData={head:head,wings:wings,legs:legs,tail:[train],extra:fan,body:body};
+  return g;
+}
+function makeJunglefowl(){
+  var g=makeBird(0x8a4a26,0x5d3420,0xd98a3d,true);
+  g.scale.setScalar(1.65);
+  var head=g.userData.head;
+  for(var i=0;i<3;i++)
+    eBall(head,0xd92b2b,0.045,0.07,0.035,0,0.17,-0.03+i*0.055);
+  eBall(head,0xd92b2b,0.04,0.08,0.04,0,-0.13,0.1);
+  var tailG=g.userData.tail;
+  [-0.35,-0.15,0.15,0.35].forEach(function(off,i){
+    var f=eBall(tailG,i%2?0x145a4a:0x1a3a6a,0.035,0.025,0.55,
+      off*0.35,0.18,-0.42);
+    f.rotation.x=-0.75;f.rotation.y=off;
+  });
+  g.userData.legs.visible=true;
+  return g;
+}
+function makeHornbill(){
+  var g=makeBird(0x22262b,0x343a42,0xf2ead8,false);
+  g.scale.setScalar(2.15);
+  var head=g.userData.head;
+  var beak=eCone(head,0xf2c230,0.09,0.42,0.13,0,0.03,0.3);
+  beak.rotation.x=Math.PI/2+0.28;
+  var casque=eBall(head,0xf7d154,0.085,0.11,0.22,0,0.15,0.16);
+  casque.rotation.x=-0.25;
+  eBall(head,0xd98a2b,0.06,0.05,0.12,0,0.2,0.28);
+  return g;
+}
+function makeKingfisher(){
+  var g=makeBird(0x1478b8,0x0f5f96,0xf2994a,false);
+  g.scale.setScalar(0.92);
+  var beak=eCone(g.userData.head,0x22262b,0.032,0.34,0.032,0,-0.01,0.3);
+  beak.rotation.x=Math.PI/2+0.08;
+  return g;
+}
+function makeButterfly(variant){
+  var g=new THREE.Group();
+  eCyl(g,0x333333,0.032,0.36,0.032,0,0,0).rotation.x=Math.PI/2;
+  eBall(g,0x333333,0.05,0.05,0.05,0,0.01,0.2);
+  [-1,1].forEach(function(s){
+    var ant=eCyl(g,0x222222,0.006,0.24,0.006,s*0.06,0.07,0.3);
+    ant.rotation.z=s*-0.5;ant.rotation.x=0.7;
+    eBall(g,0x222222,0.016,0.016,0.016,s*0.12,0.13,0.37);
+  });
+  var wings=eWings(g,variant?0x5b8def:0xff8a3d,0.34,0.24,true);
+  wings.forEach(function(w){w.pivot.position.set(0,0.02,0.02);});
+  g.userData={head:g,wings:wings,legs:[],tail:[]};
+  return g;
+}
+function makeDragonfly(){
+  var g=new THREE.Group();
+  var abdomen=eCyl(g,0x1a9e8a,0.028,0.62,0.028,0,0,-0.22);
+  abdomen.rotation.x=Math.PI/2;
+  for(var i=0;i<5;i++)
+    eBall(g,i%2?0x14786a:0x2ac4ae,0.032,0.032,0.05,0,0,-0.08-i*0.11);
+  eBall(g,0x2a7a9e,0.07,0.075,0.11,0,0.01,0.16);
+  eBall(g,0x145a7a,0.055,0.055,0.055,-0.05,0.045,0.24);
+  eBall(g,0x145a7a,0.055,0.055,0.055,0.05,0.045,0.24);
+  var wings=[];
+  [-1,1].forEach(function(s){
+    [0.08,-0.08].forEach(function(zoff,wi){
+      var pivot=new THREE.Group();pivot.position.set(0,0.05,zoff);g.add(pivot);
+      var mat=new THREE.MeshStandardMaterial({color:0xd8f2f8,roughness:0.35,
+        side:THREE.DoubleSide,transparent:true,opacity:0.55});
+      var wing=new THREE.Mesh(ENC_GEO.circle,mat);
+      wing.scale.set(0.42,0.085,1);wing.position.set(s*0.42,0,wi?-0.05:0.03);
+      wing.rotation.x=-Math.PI/2;wing.rotation.z=s*(wi?0.32:-0.08);
+      pivot.add(wing);
+      wings.push({pivot:pivot,outer:pivot,side:s});
+    });
+  });
+  g.userData={head:g,wings:wings,legs:[],tail:[]};
+  return g;
+}
+function recolorPrimate(g,fur,face,dark){
+  var map={};map[0x8a6a4c]=fur;map[0xe8c9a8]=face;map[0x6d5138]=dark;
+  g.traverse(function(m){
+    if(m.isMesh&&m.material&&m.material.color){
+      var hex=m.material.color.getHex();
+      if(map[hex]!==undefined)m.material=aMat(map[hex]);
+    }
+  });
+  return g;
+}
+function makeEncounterAnimal(id,variant){
+  var g=null;
+  switch(id){
+    case "snake":g=makeSnake();break;
+    case "tiger":g=makeTiger(1.02);break;
+    case "leopard":
+      g=makeQuadruped({coat:0xd9a44a,belly:0xf3e2c2,dark:0x2e241c,
+        body:[0.3,0.3,0.68],legLen:0.62,legR:0.075,headR:0.23,headY:1.02,
+        neck:0.16,ear:"round",tail:"long",tailLen:1.05,tailR:0.045,
+        tailLift:0.05,tailTip:0x2e241c,spots:true});break;
+    case "elephant":g=makeElephant(variant?0.55:1.05);break;
+    case "monkey":g=makeMonkey(variant?0.92:1.08);break;
+    case "gibbon":
+      g=recolorPrimate(makeMonkey(1.02),variant?0x8a7a68:0x3a3430,0xe8dcc8,0x2b2622);
+      g.userData.arms.forEach(function(a){a.sh.scale.set(1,1.5,1);});
+      break;
+    case "rabbit":g=makeEncounterRabbit(variant);g.scale.setScalar(1.18);break;
+    case "bird":{
+      var c=BIRD_COLS[(variant?3:0)%BIRD_COLS.length];
+      g=makeBird(c[0],c[1],c[2],!variant);g.scale.setScalar(1.25);break;}
+    case "deer":
+      g=makeQuadruped({coat:0x9a6a45,belly:0xf3e6d4,dark:0x3a2e24,
+        body:[0.34,0.36,0.62],legLen:0.84,legR:0.055,headR:0.17,headY:1.72,
+        neck:0.24,ear:"long",tail:"short",tailLen:0.34,tailR:0.07,
+        tailTip:0xf3e6d4,antlers:!variant,spots:!!variant});break;
+    case "boar":
+      g=makeQuadruped({coat:0x4a3a30,belly:0x6d5847,dark:0x2b211c,
+        body:[0.42,0.42,0.72],legLen:0.52,legR:0.085,headR:0.3,headY:0.82,
+        neck:0.18,ear:"point",tail:"curl",tailLen:0.42,tailR:0.035,
+        muzzle:[0.17,0.15,0.34],snoutDisc:true,tusks:true,bristles:true,
+        shoulder:true});break;
+    case "bear":
+      g=makeQuadruped({coat:0x3a2e28,belly:0x5d4a3a,dark:0x241c18,
+        body:[0.52,0.52,0.78],legLen:0.62,legR:0.13,headR:0.34,headY:1.18,
+        neck:0.14,ear:"round",tail:"short",tailLen:0.24,tailR:0.09,
+        muzzle:[0.18,0.15,0.3],muzzleColor:0xb99a78,shoulder:true});break;
+    case "jackal":
+      g=makeQuadruped({coat:0xb08a58,belly:0xe8dcc8,dark:0x4a3826,
+        body:[0.26,0.28,0.56],legLen:0.62,legR:0.055,headR:0.19,headY:1.02,
+        neck:0.16,ear:"point",tail:"bushy",tailLen:0.62,tailR:0.075,
+        tailTip:0x3a2c1e,muzzle:[0.09,0.085,0.24]});break;
+    case "squirrel":g=makeEncounterSquirrel();g.scale.setScalar(1.25);break;
+    case "porcupine":
+      g=makeQuadruped({coat:0x5d4a38,belly:0x8a7358,dark:0x33291f,
+        body:[0.36,0.32,0.58],legLen:0.34,legR:0.06,headR:0.19,headY:0.58,
+        neck:0.08,ear:"round",tail:"short",tailLen:0.3,tailR:0.05,
+        quills:true});break;
+    case "peacock":g=makePeacock();break;
+    case "hornbill":g=makeHornbill();break;
+    case "owl":g=makeOwl();g.scale.setScalar(1.15);break;
+    case "bat":g=makeBat();g.scale.setScalar(1.2);break;
+    case "frog":g=makeEncounterFrog();g.scale.setScalar(1.35);break;
+    case "butterfly":g=makeButterfly(variant);g.scale.setScalar(1.25);break;
+    case "dragonfly":g=makeDragonfly();g.scale.setScalar(1.2);break;
+    case "turtle":g=makeTurtle();break;
+    case "pangolin":
+      g=makeQuadruped({coat:0x77603f,belly:0xa89068,dark:0x4a3a28,
+        body:[0.3,0.28,0.58],legLen:0.34,legR:0.065,headR:0.15,headY:0.56,
+        neck:0.1,ear:"none",tail:"long",tailLen:0.85,tailR:0.09,
+        tailLift:-0.04,muzzle:[0.07,0.06,0.2],scales:true});break;
+    case "civet":
+      g=makeQuadruped({coat:0x8a7a68,belly:0xd8cbb2,dark:0x2e2a26,
+        body:[0.24,0.25,0.56],legLen:0.42,legR:0.05,headR:0.18,headY:0.78,
+        neck:0.14,ear:"round",tail:"ringed",tailLen:0.85,tailR:0.055,
+        mask:true,spots:true});break;
+    case "mongoose":
+      g=makeQuadruped({coat:0x9a7d58,belly:0xd8c4a2,dark:0x4a3826,
+        body:[0.19,0.19,0.5],legLen:0.3,legR:0.042,headR:0.14,headY:0.52,
+        neck:0.12,ear:"round",tail:"long",tailLen:0.62,tailR:0.05,
+        muzzle:[0.07,0.06,0.18]});break;
+    case "otter":
+      g=makeQuadruped({coat:0x6d4f36,belly:0xc9b294,dark:0x3a2c1e,
+        body:[0.24,0.23,0.58],legLen:0.34,legR:0.055,headR:0.17,headY:0.62,
+        neck:0.12,ear:"round",tail:"flat",tailLen:0.72,tailR:0.09,
+        muzzle:[0.1,0.08,0.16]});break;
+    case "kingfisher":g=makeKingfisher();break;
+    case "junglefowl":g=makeJunglefowl();break;
+    case "gaur":
+      g=makeQuadruped({coat:0x3f2f28,belly:0x5d4636,dark:0x241a14,
+        body:[0.58,0.6,0.92],legLen:0.92,legR:0.11,legColor:0xe8e0cc,
+        headR:0.36,headY:1.62,neck:0.2,ear:"long",tail:"long",tailLen:0.85,
+        tailR:0.045,tailTip:0x241a14,horns:true,hump:true,beard:true});break;
+    default:g=makeEncounterRabbit(variant);
+  }
+  g.visible=false;
+  animalGroup.add(g);
+  return g;
+}
+/* kind: ground|cat|elephant|snake|hop|arboreal|perch|fly|flutter|waterHop|
+   slow|display|groundBird — drives the shared behaviour machine below. */
+var ENC_SPECIES=[
+ {id:"bird",name:"ငှက်လေးများ",ic:"🐦",w:13,kind:"perch",pair:0.55,dist:[13,26],
+  flee:7,watch:15,speed:3.4,habitat:"tree",sound:"chirp",sight:32,
+  times:{day:1,evening:0.85,night:0.04}},
+ {id:"rabbit",name:"ယုန်လေးများ",ic:"🐇",w:11,kind:"hop",pair:0.45,dist:[10,21],
+  flee:6,watch:13,speed:2.2,habitat:"clearing",sound:"thump",sight:26,
+  times:{day:1,evening:1,night:0.45}},
+ {id:"butterfly",name:"လိပ်ပြာ",ic:"🦋",w:10,kind:"flutter",pair:0.4,dist:[7,15],
+  flee:2.2,watch:6,speed:1.4,habitat:"clearing",sound:"none",sight:18,
+  times:{day:1,evening:0.35,night:0}},
+ {id:"squirrel",name:"ရှဉ့်",ic:"🐿️",w:8,kind:"squirrel",pair:0.25,dist:[9,19],
+  flee:5,watch:11,speed:2.6,habitat:"treeGround",sound:"squirrel",sight:24,
+  times:{day:1,evening:0.7,night:0.05}},
+ {id:"monkey",name:"မျောက်လေးများ",ic:"🐒",w:8,kind:"arboreal",pair:0.55,dist:[14,28],
+  flee:8,watch:17,speed:2.8,habitat:"tree",sound:"monkey",sight:34,
+  times:{day:1,evening:0.8,night:0.08}},
+ {id:"deer",name:"သမင်လေးများ",ic:"🦌",w:7,kind:"ground",pair:0.35,dist:[17,32],
+  flee:8,watch:18,speed:1.5,habitat:"clearing",sound:"deer",sight:38,
+  times:{day:0.9,evening:1,night:0.4}},
+ {id:"dragonfly",name:"ပုစဉ်းရင်ကွဲ",ic:"🪰",w:7,kind:"flutter",pair:0.4,dist:[7,15],
+  flee:2.4,watch:6,speed:2.2,habitat:"waterEdge",sound:"none",sight:18,
+  times:{day:1,evening:0.5,night:0}},
+ {id:"junglefowl",name:"တောကြက်",ic:"🐓",w:6,kind:"groundBird",pair:0.35,dist:[11,22],
+  flee:6.5,watch:13,speed:1.7,habitat:"forest",sound:"fowl",sight:27,
+  times:{day:1,evening:0.75,night:0.03}},
+ {id:"frog",name:"ဖားလေး",ic:"🐸",w:6,kind:"waterHop",pair:0.35,dist:[8,17],
+  flee:3.5,watch:8,speed:1.2,habitat:"water",sound:"frog",sight:20,
+  times:{day:0.55,evening:1,night:1}},
+ {id:"boar",name:"တောဝက်",ic:"🐗",w:5,kind:"ground",pair:0.25,dist:[16,30],
+  flee:9,watch:18,speed:1.6,habitat:"forest",sound:"boar",sight:36,
+  times:{day:0.65,evening:1,night:0.8}},
+ {id:"owl",name:"ဇီးကွက်",ic:"🦉",w:5.5,kind:"perch",pair:0.12,dist:[13,26],
+  flee:8,watch:17,speed:3.2,habitat:"tree",sound:"owl",sight:32,
+  times:{day:0.03,evening:0.8,night:1}},
+ {id:"bat",name:"လင်းနို့",ic:"🦇",w:6,kind:"fly",pair:0.45,dist:[10,22],
+  flee:4,watch:9,speed:4.2,habitat:"canopy",sound:"bat",sight:26,
+  times:{day:0,evening:0.85,night:1}},
+ {id:"jackal",name:"မြေခွေး",ic:"🦊",w:4.5,kind:"ground",pair:0.3,dist:[16,30],
+  flee:10,watch:20,speed:2,habitat:"forest",sound:"jackal",sight:38,
+  times:{day:0.45,evening:1,night:0.9}},
+ {id:"snake",name:"မြွေ",ic:"🐍",w:4.2,kind:"snake",pair:0,dist:[9,17],
+  flee:4.5,watch:10,speed:0.65,habitat:"pathEdge",sound:"hiss",sight:22,
+  times:{day:1,evening:0.8,night:0.35}},
+ {id:"peacock",name:"ဒေါင်း",ic:"🦚",w:3.6,kind:"display",pair:0.2,dist:[14,27],
+  flee:8,watch:17,speed:1.5,habitat:"clearing",sound:"peacock",sight:34,
+  times:{day:1,evening:0.7,night:0.02}},
+ {id:"hornbill",name:"အောက်ချင်းငှက်",ic:"🦜",w:3.2,kind:"perch",pair:0.3,dist:[17,32],
+  flee:11,watch:22,speed:4,habitat:"tree",sound:"hornbill",sight:40,
+  times:{day:1,evening:0.55,night:0.02}},
+ {id:"kingfisher",name:"ပိန်ညင်း",ic:"🐦",w:3.2,kind:"perch",pair:0.15,dist:[10,20],
+  flee:6,watch:13,speed:3.6,habitat:"waterTree",sound:"kingfisher",sight:26,
+  times:{day:1,evening:0.6,night:0.02}},
+ {id:"porcupine",name:"ဖြူကောင်",ic:"🦔",w:3,kind:"ground",pair:0.15,dist:[10,20],
+  flee:5,watch:11,speed:1.1,habitat:"forest",sound:"rustle",sight:24,
+  times:{day:0.25,evening:1,night:1}},
+ {id:"mongoose",name:"မြွေပါ",ic:"🦡",w:3,kind:"ground",pair:0.2,dist:[10,20],
+  flee:6,watch:12,speed:2.2,habitat:"forest",sound:"chirr",sight:25,
+  times:{day:1,evening:0.7,night:0.15}},
+ {id:"turtle",name:"လိပ်",ic:"🐢",w:2.6,kind:"slow",pair:0.12,dist:[8,16],
+  flee:2.5,watch:7,speed:0.45,habitat:"water",sound:"rustle",sight:20,
+  times:{day:1,evening:0.7,night:0.2}},
+ {id:"civet",name:"ကြောင်ကတိုး",ic:"🐱",w:2.5,kind:"ground",pair:0.12,dist:[12,23],
+  flee:7,watch:14,speed:1.8,habitat:"forest",sound:"chirr",sight:29,
+  times:{day:0.15,evening:0.9,night:1}},
+ {id:"otter",name:"ဖျံ",ic:"🦦",w:2.3,kind:"ground",pair:0.3,dist:[11,21],
+  flee:6,watch:13,speed:2,habitat:"water",sound:"otter",sight:27,
+  times:{day:0.8,evening:1,night:0.5}},
+ {id:"gibbon",name:"မျောက်လွှဲကျော်",ic:"🦧",w:2.2,kind:"arboreal",pair:0.35,dist:[17,32],
+  flee:10,watch:21,speed:3,habitat:"tree",sound:"gibbon",sight:40,
+  times:{day:1,evening:0.5,night:0.03}},
+ {id:"leopard",name:"ကျားသစ်",ic:"🐆",w:1.6,kind:"cat",pair:0,dist:[21,36],
+  flee:11,watch:24,speed:1.5,habitat:"forest",sound:"leopard",sight:42,
+  times:{day:0.35,evening:1,night:0.9}},
+ {id:"bear",name:"ဝက်ဝံ",ic:"🐻",w:1.4,kind:"ground",pair:0.08,dist:[21,36],
+  flee:10,watch:22,speed:1.4,habitat:"forest",sound:"bear",sight:42,
+  times:{day:0.7,evening:1,night:0.6}},
+ {id:"elephant",name:"ဆင်မိသားစု",ic:"🐘",w:1.15,kind:"elephant",pair:0.5,dist:[30,48],
+  flee:13,watch:30,speed:1.25,habitat:"forest",sound:"elephant",sight:55,
+  times:{day:0.9,evening:1,night:0.55}},
+ {id:"gaur",name:"ပြောင်",ic:"🐂",w:0.9,kind:"ground",pair:0.15,dist:[24,40],
+  flee:12,watch:26,speed:1.4,habitat:"clearing",sound:"gaur",sight:46,
+  times:{day:0.8,evening:1,night:0.4}},
+ {id:"tiger",name:"ကျား",ic:"🐅",w:0.78,kind:"cat",pair:0,dist:[26,43],
+  flee:12,watch:28,speed:1.35,habitat:"forest",sound:"tiger",sight:48,
+  times:{day:0.4,evening:1,night:0.85}},
+ {id:"pangolin",name:"သင်းခွေချပ်",ic:"🦔",w:0.62,kind:"ground",pair:0,dist:[10,19],
+  flee:4.5,watch:10,speed:0.9,habitat:"forest",sound:"rustle",sight:23,
+  times:{day:0.08,evening:0.85,night:1}}
+];
+var ENC_BY_ID={};
+ENC_SPECIES.forEach(function(sp){ENC_BY_ID[sp.id]=sp;});
+var encounterPool={},activeEncounters=[];
+ENC_SPECIES.forEach(function(sp){
+  encounterPool[sp.id]=[0,1].map(function(variant){
+    return {sp:sp,g:null,variant:variant, /* model built lazily on first sighting */
+      active:false,x:0,z:0,y:0,tx:0,tz:0,ty:0,heading:0,state:"idle",
+      timer:0,life:0,phase:Math.random()*6.28,gait:0,hopPh:0,
+      anchor:new THREE.Vector3(),from:new THREE.Vector3(),
+      to:new THREE.Vector3(),vel:new THREE.Vector3(),leapT:0,
+      seen:false,soundAt:0,homeX:0,homeZ:0,display:0};
+  });
+});
+var encTravel=0,encMoveTime=0,encNextTravel=14,encNextMoveTime=26;
+var encLastRef=null,encClock=0,encCooldown={},encLastId="";
+var ENC_DIR=new THREE.Vector3();
+function encRef(){
+  if(state.mode==="walk"){
+    return {x:player.pos.x,z:player.pos.z,
+      fx:-Math.sin(player.yaw),fz:-Math.cos(player.yaw),fly:false};
+  }
+  camera.getWorldDirection(ENC_DIR);
+  var len=Math.hypot(ENC_DIR.x,ENC_DIR.z)||1;
+  return {x:fly.target.x,z:fly.target.z,fx:ENC_DIR.x/len,fz:ENC_DIR.z/len,fly:true};
+}
+function encWaterDist(x,z){
+  return Math.min(Math.abs(x-streamX(z)),
+    Math.abs(Math.hypot(x+13,z-16)-8),
+    Math.hypot(x-FALLS.x,z-(FALLS.z+9)));
+}
+function residentNear(id,x,z){
+  var best=1e9;
+  function check(px,pz){var d=Math.hypot(px-x,pz-z);if(d<best)best=d;}
+  if(id==="rabbit")rabbits.forEach(function(a){check(a.x,a.z);});
+  else if(id==="deer")deerList.forEach(function(a){check(a.x,a.z);});
+  else if(id==="tiger")tigers.forEach(function(a){check(a.x,a.z);});
+  else if(id==="elephant")elephants.forEach(function(a){check(a.x,a.z);});
+  else if(id==="monkey")monkeys.forEach(function(a){
+    check(a.g.position.x,a.g.position.z);});
+  else if(id==="bird"){
+    flyBirds.forEach(function(a){check(a.g.position.x,a.g.position.z);});
+    perchedBirds.forEach(function(a){check(a.g.position.x,a.g.position.z);});
+  }else if(id==="butterfly")butterflies.forEach(function(a){
+    check(a.g.position.x,a.g.position.z);});
+  else if(id==="frog"&&frog)check(frog.userData.x,frog.userData.z);
+  else if(id==="squirrel"&&squirrel)check(squirrel.position.x,squirrel.position.z);
+  return best;
+}
+function encWeight(sp,ref){
+  var w=sp.w*(sp.times[state.time]!==undefined?sp.times[state.time]:1);
+  if(w<=0)return 0;
+  var waterD=encWaterDist(ref.x,ref.z);
+  if(sp.habitat==="water"||sp.habitat==="waterTree"){
+    if(waterD>54)return 0;
+    w*=waterD<24?1.35:0.75;
+  }else if(sp.habitat==="waterEdge"){
+    w*=waterD<42?1.25:0.45;
+  }else if(sp.habitat==="clearing"){
+    var nearPath=Math.abs(ref.x-pathX(ref.z))<16||Math.hypot(ref.x,ref.z-16)<42;
+    w*=nearPath?1.2:0.6;
+  }else if(sp.habitat==="forest"){
+    w*=Math.abs(ref.x-pathX(ref.z))>7?1.12:0.8;
+  }
+  if(state.weather==="rain"){
+    if(sp.id==="butterfly"||sp.id==="dragonfly"||sp.id==="peacock"||
+       sp.id==="bird"||sp.id==="bat")w*=0.18;
+    else if(sp.id==="frog"||sp.id==="turtle"||sp.id==="otter")w*=1.7;
+    else w*=0.72;
+  }else if(state.weather==="mist"&&
+      (sp.id==="deer"||sp.id==="leopard"||sp.id==="tiger"))w*=1.25;
+  var resident=residentNear(sp.id,ref.x,ref.z);
+  if(resident<18)w*=0.03;
+  else if(resident<36)w*=0.14;
+  if(encCooldown[sp.id]&&encCooldown[sp.id]>encClock)w*=0.07;
+  if(sp.id===encLastId)w*=0.16;
+  if(activeEncounters.some(function(a){return a.sp.id===sp.id;}))return 0;
+  return w;
+}
+function encPickSpecies(ref){
+  var total=0,weights=ENC_SPECIES.map(function(sp){
+    var w=encWeight(sp,ref);total+=w;return w;});
+  if(total<=0)return null;
+  var roll=Math.random()*total;
+  for(var i=0;i<ENC_SPECIES.length;i++){
+    roll-=weights[i];
+    if(roll<=0)return ENC_SPECIES[i];
+  }
+  return ENC_SPECIES[0];
+}
+function encTreeNear(x,z,ref,sp){
+  var best=null,bd=1e9;
+  for(var i=0;i<trees.length;i++){
+    var t=trees[i];
+    if(sp.id!=="owl"&&t.pine&&Math.random()<0.7)continue;
+    var d=Math.hypot(t.x-x,t.z-z);
+    var pd=Math.hypot(t.x-ref.x,t.z-ref.z);
+    if(pd<sp.dist[0]*0.72||pd>sp.dist[1]*1.35)continue;
+    if(d<bd){bd=d;best=t;}
+  }
+  return bd<13?best:null;
+}
+function encAnchorForTree(tree,ref,sp){
+  var a=Math.atan2(ref.x-tree.x,ref.z-tree.z)+(Math.random()-0.5)*0.9;
+  var rr=sp.kind==="arboreal"?1.5+Math.random()*1.6:1.1+Math.random()*1.7;
+  var hFrac=sp.kind==="arboreal"?0.48+Math.random()*0.24:
+    (sp.id==="hornbill"?0.58+Math.random()*0.18:0.42+Math.random()*0.26);
+  return new THREE.Vector3(tree.x+Math.sin(a)*rr,
+    tree.y+tree.H*tree.scale*hFrac,tree.z+Math.cos(a)*rr);
+}
+function encCandidate(sp,ref){
+  for(var attempt=0;attempt<22;attempt++){
+    var side=Math.random()<0.5?-1:1;
+    var off=side*(0.12+Math.pow(Math.random(),0.8)*1.18);
+    if(Math.random()<0.18)off=(Math.random()-0.5)*0.35;
+    var baseA=Math.atan2(ref.fx,ref.fz)+off;
+    var dist=lerp(sp.dist[0],sp.dist[1],Math.random())*(ref.fly?1.25:1);
+    var x=ref.x+Math.sin(baseA)*dist,z=ref.z+Math.cos(baseA)*dist;
+    var anchor=null,tree=null;
+    if(sp.habitat==="water"||sp.habitat==="waterTree"||
+       (sp.habitat==="waterEdge"&&Math.random()<0.68)){
+      var options=[];
+      var sx=streamX(z),bankSide=x>=sx?1:-1;
+      options.push([sx+bankSide*(3.3+Math.random()*2.4),z]);
+      var pondA=Math.atan2(x+13,z-16);
+      options.push([-13+Math.sin(pondA)*8.6,16+Math.cos(pondA)*8.6]);
+      var fallsA=Math.atan2(x-FALLS.x,z-(FALLS.z+9));
+      options.push([FALLS.x+Math.sin(fallsA)*7,FALLS.z+9+Math.cos(fallsA)*7]);
+      options.sort(function(a,b){
+        return Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z);});
+      x=options[0][0];z=options[0][1];
+    }else if(sp.habitat==="clearing"&&z>-215&&Math.random()<0.72){
+      x=pathX(z)+side*(5+Math.random()*8);
+    }else if(sp.habitat==="pathEdge"&&z>-215){
+      x=pathX(z)+side*(2.1+Math.random()*1.7);
+    }
+    if(Math.abs(x)>486||Math.abs(z)>486)continue;
+    var pd=Math.hypot(x-ref.x,z-ref.z);
+    if(pd<Math.max(6,sp.dist[0]*0.62)||pd>sp.dist[1]*1.65+8)continue;
+    if(sp.habitat==="tree"||sp.habitat==="treeGround"||
+       sp.habitat==="waterTree"||sp.habitat==="canopy"){
+      tree=encTreeNear(x,z,ref,sp);
+      if(!tree&&sp.habitat!=="canopy")continue;
+      if(tree){
+        x=tree.x;z=tree.z;
+        anchor=encAnchorForTree(tree,ref,sp);
+        if(sp.kind==="squirrel")anchor.y=tree.y+1.4+Math.random()*2.4;
+        if(sp.kind==="fly")anchor.y=tree.y+tree.H*tree.scale*0.72;
+      }else{
+        anchor=new THREE.Vector3(x,groundH(x,z)+7+Math.random()*5,z);
+      }
+    }else{
+      if(sp.habitat!=="water"&&Math.abs(x-streamX(z))<3.1)continue;
+      if(sp.id!=="snake"&&sp.id!=="junglefowl"&&z>-215&&
+         Math.abs(x-pathX(z))<1.7)continue;
+    }
+    return {x:x,z:z,anchor:anchor,tree:tree};
+  }
+  return null;
+}
+function encLife(sp){
+  var base={elephant:58,cat:44,arboreal:46,perch:38,flutter:27,fly:30,
+    snake:36,slow:42,display:42}[sp.kind]||39;
+  return base*(0.82+Math.random()*0.45);
+}
+function encSetupActor(actor,cand,ref,partner){
+  var sp=actor.sp;
+  if(!actor.g)actor.g=makeEncounterAnimal(sp.id,actor.variant);
+  actor.active=true;actor.seen=false;actor.life=encLife(sp);
+  actor.timer=2+Math.random()*4;actor.gait=Math.random()*6.28;
+  actor.hopPh=Math.random()*6.28;actor.display=0;actor.leapT=0;
+  actor.soundAt=encClock+1.2+Math.random()*3.5;
+  actor.homeX=cand.x;actor.homeZ=cand.z;
+  actor.x=cand.x;actor.z=cand.z;
+  actor.tx=cand.x;actor.tz=cand.z;
+  actor.heading=Math.atan2(ref.x-cand.x,ref.z-cand.z)+(Math.random()-0.5)*1.2;
+  if(cand.anchor)actor.anchor.copy(cand.anchor);
+  else actor.anchor.set(cand.x,groundH(cand.x,cand.z)+
+    (sp.kind==="flutter"?1.1:0),cand.z);
+  actor.y=actor.anchor.y;
+  actor.ty=actor.y;
+  actor.from.copy(actor.anchor);actor.to.copy(actor.anchor);
+  actor.vel.set(0,0,0);
+  if(sp.kind==="perch"||sp.kind==="arboreal"||sp.kind==="squirrel")
+    actor.state="sit";
+  else if(sp.kind==="fly"||sp.kind==="flutter")actor.state="linger";
+  else actor.state="linger";
+  if(sp.id==="snake"&&cand.z>-215){
+    var side=cand.x>=pathX(cand.z)?1:-1;
+    actor.tx=pathX(cand.z)-side*(5+Math.random()*4);
+    actor.tz=cand.z+(Math.random()-0.5)*7;
+    actor.heading=Math.atan2(actor.tx-actor.x,actor.tz-actor.z);
+  }
+  actor.g.visible=true;
+  actor.g.position.set(actor.x,actor.y,actor.z);
+  actor.g.rotation.set(0,actor.heading,0);
+  if(state.quality==="smooth"){
+    actor.g.traverse(function(m){if(m.isMesh)m.castShadow=false;});
+  }
+  if(activeEncounters.indexOf(actor)<0)activeEncounters.push(actor);
+  return actor;
+}
+function encPartnerCandidate(sp,first,ref){
+  var a=Math.random()*6.28,d=sp.id==="elephant"?4.6:1.8+Math.random()*2.6;
+  var cand={x:first.x+Math.sin(a)*d,z:first.z+Math.cos(a)*d,
+    anchor:first.anchor?first.anchor.clone():null,tree:first.tree||null};
+  if(cand.anchor){
+    cand.anchor.x+=(Math.random()-0.5)*2.4;
+    cand.anchor.y+=(Math.random()-0.5)*1.1;
+    cand.anchor.z+=(Math.random()-0.5)*2.4;
+    cand.x=cand.anchor.x;cand.z=cand.anchor.z;
+  }
+  if(sp.id==="elephant"){
+    cand.x=first.x-Math.sin(Math.atan2(ref.x-first.x,ref.z-first.z))*4.8+2;
+    cand.z=first.z-Math.cos(Math.atan2(ref.x-first.x,ref.z-first.z))*4.8;
+  }
+  cand.x=clamp(cand.x,-486,486);cand.z=clamp(cand.z,-486,486);
+  return cand;
+}
+function spawnEncounter(forceId){
+  if(!state.animals||activeEncounters.length>=2)return null;
+  var ref=encRef();
+  var sp=forceId?ENC_BY_ID[forceId]:encPickSpecies(ref);
+  if(!sp)return null;
+  var cand=encCandidate(sp,ref);
+  if(!cand&&forceId){
+    /* a forced test spawn still respects habitat, just tries harder */
+    for(var i=0;i<4&&!cand;i++)cand=encCandidate(sp,ref);
+  }
+  if(!cand)return null;
+  var pool=encounterPool[sp.id];
+  var actor=pool[0].active?pool[1]:pool[0];
+  if(actor.active)return null;
+  encSetupActor(actor,cand,ref,false);
+  encLastId=sp.id;
+  var pairChance=sp.pair*(state.quality==="smooth"?0.62:1);
+  if(!forceId&&Math.random()<pairChance&&!pool[1].active){
+    encSetupActor(pool[1],encPartnerCandidate(sp,cand,ref),ref,true);
+  }else if(forceId==="elephant"&&!pool[1].active){
+    encSetupActor(pool[1],encPartnerCandidate(sp,cand,ref),ref,true);
+  }
+  return actor;
+}
+function encScheduleGap(){
+  var flyMul=state.mode==="fly"?2.1:1;
+  encTravel=0;encMoveTime=0;
+  encNextTravel=(58+Math.random()*58)*flyMul*
+    (state.quality==="smooth"?1.15:1);
+  encNextMoveTime=52+Math.random()*42;
+}
+function encDeactivate(actor){
+  actor.active=false;actor.state="idle";if(actor.g)actor.g.visible=false;
+  var i=activeEncounters.indexOf(actor);
+  if(i>=0)activeEncounters.splice(i,1);
+  var rare=actor.sp.w<2?150:(actor.sp.w<4?95:55);
+  encCooldown[actor.sp.id]=encClock+rare*(0.75+Math.random()*0.7);
+  if(!activeEncounters.length)encScheduleGap();
+}
+function encounterPos(id){
+  var best=null,bd=1e9;
+  activeEncounters.forEach(function(a){
+    if(a.sp.id!==id||!a.seen)return;
+    var d=Math.hypot(a.x-camera.position.x,a.z-camera.position.z);
+    if(d<bd){bd=d;best=[a.x,a.z];}
+  });
+  return best;
+}
+function encMarkSeen(actor,dist,ref){
+  if(actor.seen)return;
+  camera.getWorldDirection(ENC_DIR);
+  var dx=actor.x-camera.position.x,dz=actor.z-camera.position.z;
+  var len=Math.hypot(dx,dz)||1;
+  var facing=(ENC_DIR.x*dx+ENC_DIR.z*dz)/len;
+  if(dist>actor.sp.sight||(facing<0.16&&dist>9))return;
+  actor.seen=true;
+  encounterCount++;
+  if(foundSet[actor.sp.id]){saveState();return;}
+  foundSet[actor.sp.id]=true;
+  if(!foundAt[actor.sp.id])foundAt[actor.sp.id]=Date.now();
+  if(typeof renderJournal==="function")renderJournal();
+  if(typeof saveState==="function")saveState();
+  if(typeof showToast==="function")
+    showToast(actor.sp.ic+" တွေ့ရှိပါပြီ — "+actor.sp.name+
+      '<span class="sub">တောကောင်မှတ်တမ်း '+foundCount()+" / "+
+      JOURNAL.length+" · ဆက်တင်ထဲမှာ ကြည့်နိုင်ပါတယ်</span>",3800);
+  if(state.sound&&AC&&typeof discoverChime==="function")discoverChime();
+  actor.soundAt=Math.min(actor.soundAt,encClock+0.7);
+}
+function encNoise(pan,gain,freq,dur,type){
+  if(!AC||!noiseBuf)return;
+  var src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  src.playbackRate.value=0.85+Math.random()*0.4;
+  var f=AC.createBiquadFilter();f.type=type||"bandpass";
+  f.frequency.value=freq;f.Q.value=0.8;
+  var g=AC.createGain(),now=AC.currentTime+0.02;
+  g.gain.setValueAtTime(0.0001,now);
+  g.gain.exponentialRampToValueAtTime(Math.max(gain,0.0002),now+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
+  var out=g;
+  if(AC.createStereoPanner){
+    var p=AC.createStereoPanner();p.pan.value=clamp(pan,-0.85,0.85);
+    g.connect(p);out=p;
+  }
+  src.connect(f);f.connect(g);out.connect(natureGain);
+  trackNode(src,function(){try{f.disconnect();g.disconnect();out.disconnect();}catch(e){}});
+  src.start(now);src.stop(now+dur+0.05);
+}
+function encVoice(actor,dist,pan){
+  if(!state.sound||!AC||AC.state!=="running"||!state.animals)return;
+  var gain=clamp(1-dist/(actor.sp.sight+24),0.08,1);
+  var t=AC.currentTime+0.03,key=actor.sp.sound;
+  function tn(f0,f1,off,dur,peak,type){
+    tone(natureGain,f0,f1,t+(off||0),dur,peak*gain,type||"sine",pan);}
+  switch(key){
+    case "hiss":encNoise(pan,0.055*gain,5200,0.85,"highpass");break;
+    case "tiger":
+      tn(82,61,0,1.45,0.105,"sawtooth");tn(74,56,0.48,1.3,0.085,"triangle");break;
+    case "leopard":
+      for(var i=0;i<5;i++)tn(190,130,i*0.22,0.16,0.055,"sawtooth");break;
+    case "monkey":
+      for(var m=0;m<4;m++)tn(1250+Math.random()*520,880,m*0.16,0.1,0.034,"square");break;
+    case "gibbon":
+      tn(620,980,0,0.55,0.05);tn(760,1180,0.62,0.7,0.055);tn(980,720,1.4,0.6,0.045);break;
+    case "thump":tn(96,58,0,0.16,0.075,"triangle");
+      encNoise(pan,0.025*gain,900,0.28,"bandpass");break;
+    case "chirp":case "kingfisher":
+      tn(3200+Math.random()*900,2600,0,0.12,0.04);
+      tn(3600,2900,0.18,0.1,0.034);break;
+    case "hornbill":
+      tn(520,390,0,0.34,0.065,"triangle");tn(470,350,0.45,0.4,0.06,"triangle");
+      encNoise(pan,0.03*gain,650,0.7,"bandpass");break;
+    case "owl":tn(392,368,0,0.32,0.085);tn(370,345,0.45,0.42,0.08);break;
+    case "bat":tn(5200,4300,0,0.07,0.014);tn(5600,4600,0.14,0.06,0.011);break;
+    case "elephant":
+      tn(392,784,0,0.75,0.055,"sawtooth");tn(784,523,0.72,0.6,0.045,"sawtooth");break;
+    case "deer":tn(620,430,0,0.22,0.055,"triangle");break;
+    case "boar":tn(150,105,0,0.24,0.07,"sawtooth");tn(135,95,0.34,0.28,0.06,"sawtooth");break;
+    case "bear":tn(118,82,0,0.7,0.085,"sawtooth");
+      encNoise(pan,0.035*gain,420,0.65,"lowpass");break;
+    case "jackal":
+      tn(880,1320,0,0.42,0.045,"triangle");tn(1050,760,0.52,0.65,0.04,"triangle");break;
+    case "squirrel":
+      for(var s=0;s<5;s++)tn(2100,1700,s*0.09,0.055,0.026,"square");break;
+    case "peacock":tn(980,1420,0,0.38,0.055,"triangle");
+      tn(1240,860,0.48,0.5,0.05,"triangle");break;
+    case "fowl":tn(760,1120,0,0.22,0.05,"square");tn(980,620,0.3,0.42,0.055,"square");break;
+    case "frog":tn(196,150,0,0.16,0.07,"triangle");tn(185,142,0.24,0.2,0.06,"triangle");break;
+    case "otter":tn(1450,1900,0,0.18,0.04);tn(1650,1250,0.28,0.2,0.034);break;
+    case "gaur":tn(128,92,0,0.9,0.085,"triangle");break;
+    case "chirr":for(var c=0;c<3;c++)tn(1750,1450,c*0.13,0.08,0.028,"square");break;
+    case "rustle":encNoise(pan,0.04*gain,1800,0.55,"bandpass");break;
+    default:break;
+  }
+}
+function encAwayTarget(actor,ref,dist,spread){
+  var a=Math.atan2(actor.x-ref.x,actor.z-ref.z)+(Math.random()-0.5)*(spread||0.7);
+  actor.tx=clamp(actor.x+Math.sin(a)*dist,-488,488);
+  actor.tz=clamp(actor.z+Math.cos(a)*dist,-488,488);
+  if(actor.sp.habitat!=="water"&&Math.abs(actor.tx-streamX(actor.tz))<3.4)
+    actor.tx=streamX(actor.tz)+(actor.tx>=streamX(actor.tz)?5:-5);
+}
+function encWanderTarget(actor){
+  var a=Math.random()*6.28,d=4+Math.random()*9;
+  actor.tx=clamp(actor.homeX+Math.sin(a)*d,-488,488);
+  actor.tz=clamp(actor.homeZ+Math.cos(a)*d,-488,488);
+  if(actor.sp.habitat==="water"){
+    var side=actor.tx>=streamX(actor.tz)?1:-1;
+    if(encWaterDist(actor.tx,actor.tz)>7)
+      actor.tx=streamX(actor.tz)+side*(3.4+Math.random()*2);
+  }else if(Math.abs(actor.tx-streamX(actor.tz))<3.4){
+    actor.tx=streamX(actor.tz)+(actor.tx>=streamX(actor.tz)?5:-5);
+  }
+  if(actor.sp.id!=="snake"&&actor.tz>-215&&Math.abs(actor.tx-pathX(actor.tz))<2)
+    actor.tx=pathX(actor.tz)+(actor.tx>=pathX(actor.tz)?4.5:-4.5);
+}
+function encBeginExit(actor,ref){
+  if(actor.state==="exit"||actor.state==="flyExit")return;
+  var kind=actor.sp.kind;
+  if(kind==="perch"||kind==="fly"){
+    actor.state="flyExit";actor.timer=7;
+    var a=Math.atan2(actor.x-ref.x,actor.z-ref.z)+(Math.random()-0.5)*0.8;
+    actor.tx=actor.x+Math.sin(a)*55;actor.tz=actor.z+Math.cos(a)*55;
+    actor.ty=actor.y+9+Math.random()*7;
+    actor.vel.set(Math.sin(a)*3,2.4,Math.cos(a)*3);
+  }else if(kind==="arboreal"){
+    actor.state="exitLeap";actor.leapT=0;
+    actor.from.copy(actor.g.position);
+    var aa=Math.atan2(actor.x-ref.x,actor.z-ref.z)+(Math.random()-0.5)*0.7;
+    actor.to.set(actor.x+Math.sin(aa)*24,actor.y+2,actor.z+Math.cos(aa)*24);
+    actor.timer=4;
+  }else{
+    actor.state="exit";actor.timer=16;
+    encAwayTarget(actor,ref,42,0.75);
+  }
+}
+function encBeginFlee(actor,ref){
+  var sp=actor.sp;
+  if(sp.id==="pangolin"||sp.id==="turtle"){
+    actor.state="curl";actor.timer=sp.id==="pangolin"?3.2:2.2;return;
+  }
+  if(sp.kind==="perch"){
+    actor.state="fly";actor.timer=4.5+Math.random()*3;
+    var a=Math.atan2(actor.x-ref.x,actor.z-ref.z)+(Math.random()-0.5)*0.7;
+    actor.vel.set(Math.sin(a)*3.2,3,Math.cos(a)*3.2);
+    actor.tx=actor.homeX+Math.sin(a)*16;actor.tz=actor.homeZ+Math.cos(a)*16;
+    actor.ty=actor.anchor.y+6;
+    if(actor.g.userData.legs)actor.g.userData.legs.visible=false;
+    encNoise(0,0.035,2400,0.4,"bandpass");
+    return;
+  }
+  if(sp.kind==="arboreal"||sp.kind==="squirrel"){
+    actor.state="leap";actor.leapT=0;
+    actor.from.copy(actor.g.position);
+    var aa=Math.atan2(actor.x-ref.x,actor.z-ref.z)+(Math.random()-0.5)*0.8;
+    actor.to.set(actor.x+Math.sin(aa)*15,actor.y+1.5,actor.z+Math.cos(aa)*15);
+    actor.homeX=actor.to.x;actor.homeZ=actor.to.z;
+    actor.anchor.copy(actor.to);
+    return;
+  }
+  if(sp.kind==="flutter"||sp.kind==="fly"){
+    actor.state="dart";actor.timer=2.2;
+    encAwayTarget(actor,ref,15,0.9);
+    actor.homeX=actor.tx;actor.homeZ=actor.tz;
+    return;
+  }
+  actor.state=(sp.kind==="cat"||sp.kind==="elephant"||sp.id==="bear"||
+    sp.id==="gaur")?"exit":"flee";
+  actor.timer=actor.state==="exit"?16:5;
+  encAwayTarget(actor,ref,actor.state==="exit"?42:22,0.65);
+  if(sp.id==="rabbit")encVoice(actor,Math.hypot(actor.x-ref.x,actor.z-ref.z),0);
+}
+function encPoseQuadruped(actor,t,dt,moving,watch,graze){
+  var u=actor.g.userData,sp=actor.sp;
+  var speedF=moving?(actor.state==="flee"?1.7:1):0;
+  if(moving)actor.gait+=dt*(sp.kind==="cat"?4.6:5.2)*speedF;
+  if(u.legs)u.legs.forEach(function(l,i){
+    var offs=[0,Math.PI,Math.PI*0.92,Math.PI*1.92];
+    var ph=actor.gait+offs[i];
+    var target=moving?Math.sin(ph)*(actor.state==="flee"?0.62:0.42):0;
+    l.hip.rotation.x=lerp(l.hip.rotation.x,target,Math.min(1,dt*10));
+    if(l.knee&&l.knee!==l.hip)
+      l.knee.rotation.x=moving?Math.max(0,-Math.cos(ph))*0.5:
+        lerp(l.knee.rotation.x,0,dt*6);
+  });
+  if(u.head){
+    var headTarget=graze?0.62:(watch?-0.08:(sp.kind==="cat"?0.3:0.08));
+    if(sp.id==="boar"&&graze)headTarget=0.78;
+    if(sp.id==="gaur"&&watch)headTarget=0.42;
+    if(sp.id==="turtle"&&actor.state==="curl")headTarget=0.25;
+    u.head.rotation.x=lerp(u.head.rotation.x,headTarget,Math.min(1,dt*3.5));
+    u.head.rotation.y=watch?Math.sin(t*0.7+actor.phase)*0.12:
+      Math.sin(t*0.9+actor.phase)*0.24;
+    if(sp.id==="turtle")
+      u.head.position.z=lerp(u.head.position.z,
+        actor.state==="curl"?0.3:0.43,dt*3);
+  }
+  if(u.ears)u.ears.forEach(function(e){
+    var twitch=Math.sin(t*0.8+actor.phase*3+e.side*2.1)>0.97?0.45:0;
+    e.g.rotation.x=twitch+(watch?-0.12:Math.sin(t*1.4+actor.phase+e.side)*0.06);
+  });
+  if(u.tail&&u.tail.forEach)u.tail.forEach(function(seg,i){
+    if(seg&&seg.rotation){
+      seg.rotation.y=Math.sin(t*(watch?2.4:1.7)+actor.phase-i*0.7)*
+        (sp.id==="jackal"||sp.id==="civet"?0.3:0.18);
+      seg.rotation.x=(sp.kind==="cat"?0.1:-0.04)+
+        Math.sin(t*1.3+actor.phase-i)*0.06;
+    }
+  });
+  if(u.body&&u.bodyScale){
+    var breathe=1+Math.sin(t*1.6+actor.phase)*0.018;
+    u.body.scale.set(u.bodyScale[0]*breathe,u.bodyScale[1]*breathe,u.bodyScale[2]);
+  }
+  if(u.extra&&(sp.id==="porcupine"||sp.id==="pangolin")){
+    var raise=watch||actor.state==="curl"?1.13:1;
+    u.extra.scale.setScalar(lerp(u.extra.scale.x,raise,dt*3));
+  }
+}
+function encPoseElephant(actor,t,dt,moving,watch){
+  var u=actor.g.userData;
+  if(moving)actor.gait+=dt*3.1;
+  u.legs.forEach(function(l,i){
+    var offs=[0,Math.PI,Math.PI,0];
+    l.hip.rotation.x=moving?Math.sin(actor.gait+offs[i])*0.3:
+      lerp(l.hip.rotation.x,0,dt*3);
+  });
+  u.head.rotation.x=Math.sin(t*0.7+actor.phase)*0.05+(moving?0.04:0.1);
+  u.head.rotation.y=watch?Math.sin(t*0.5+actor.phase)*0.14:
+    Math.sin(t*0.35+actor.phase)*0.16;
+  u.ears.forEach(function(e){
+    e.g.rotation.y=e.side*(0.18+Math.max(0,
+      Math.sin(t*(watch?3.2:1.5)+actor.phase))*0.42);
+  });
+  u.tail.rotation.z=Math.sin(t*2.3+actor.phase)*0.4;
+  u.trunk.forEach(function(seg,i){
+    var target=moving?0.1+Math.sin(t*1.25+actor.phase-i*0.55)*0.13:
+      (i<2?0.16:0.52)+Math.sin(t*0.9+i)*0.07;
+    seg.rotation.x=lerp(seg.rotation.x,target,dt*2.6);
+    seg.rotation.z=Math.sin(t*0.9+actor.phase-i*0.4)*0.06;
+  });
+}
+function encPosePrimate(actor,t,dt,mode){
+  var u=actor.g.userData;
+  if(!u.arms)return;
+  var groom=mode==="sit"&&Math.sin(t*0.45+actor.phase)>0.3;
+  u.arms.forEach(function(a){
+    if(mode==="swing"||mode==="leap"){
+      a.sh.rotation.x=-3;a.sh.rotation.z=a.side*0.22;a.elbow.rotation.x=-0.15;
+    }else if(mode==="ground"){
+      a.sh.rotation.x=Math.sin(actor.gait+a.side*3.14)*0.75;
+      a.sh.rotation.z=a.side*0.28;a.elbow.rotation.x=-0.55;
+    }else{
+      a.sh.rotation.x=groom?(a.side<0?-2.4:-0.5):-0.35;
+      a.sh.rotation.z=a.side*0.35;
+      a.elbow.rotation.x=groom?(a.side<0?-0.7:
+        -1.7+Math.sin(t*6+actor.phase)*0.4):-0.5;
+    }
+  });
+  u.head.rotation.y=Math.sin(t*0.9+actor.phase)*(mode==="sit"?0.55:0.28);
+  u.head.rotation.x=groom?0.35:Math.sin(t*1.4+actor.phase)*0.12;
+  u.tail.forEach(function(seg,i){
+    seg.rotation.y=Math.sin(t*2.2+actor.phase-i*0.8)*0.4;
+    seg.rotation.x=0.32+Math.sin(t*1.5+actor.phase-i)*0.14;
+  });
+}
+function animateEncounters(t,dt,camX,camZ){
+  if(!state.animals)return;
+  encClock+=dt;
+  var ref=encRef();
+  if(encLastRef){
+    var moved=Math.hypot(ref.x-encLastRef.x,ref.z-encLastRef.z);
+    if(moved>0.001&&moved<3&&!activeEncounters.length){
+      encTravel+=moved;
+      if(moved/dt>0.35)encMoveTime+=dt;
+    }
+  }
+  encLastRef={x:ref.x,z:ref.z};
+  if(!activeEncounters.length&&
+     (encTravel>=encNextTravel||encMoveTime>=encNextMoveTime)){
+    if(!spawnEncounter()){
+      encTravel=Math.max(0,encNextTravel-14);
+      encMoveTime=Math.max(0,encNextMoveTime-9);
+    }
+  }
+  var rightX=-ref.fz,rightZ=ref.fx;
+  activeEncounters.slice().forEach(function(actor){
+    var sp=actor.sp,u=actor.g.userData;
+    actor.life-=dt;actor.timer-=dt;
+    var dx=actor.x-ref.x,dz=actor.z-ref.z;
+    var dist=Math.hypot(dx,dz);
+    var camH=camera.position.y-groundH(camera.position.x,camera.position.z);
+    var canStartle=state.mode==="walk"||camH<19;
+    var watch=dist<sp.watch;
+    if(dist>(sp.id==="elephant"?118:86)){encDeactivate(actor);return;}
+    actor.g.visible=dist<(sp.id==="elephant"?135:98);
+    encMarkSeen(actor,dist,ref);
+    if(encClock>=actor.soundAt&&dist<sp.sight+22&&sp.sound!=="none"){
+      var pan=clamp((dx*rightX+dz*rightZ)/Math.max(dist,1),-0.85,0.85);
+      encVoice(actor,dist,pan);
+      actor.soundAt=encClock+(sp.id==="tiger"?30:sp.id==="bird"?6:
+        sp.id==="monkey"||sp.id==="gibbon"?11:13)+Math.random()*13;
+    }
+    if(actor.life<0&&actor.state!=="exit"&&actor.state!=="flyExit"&&
+       actor.state!=="exitLeap"&&actor.state!=="flee")
+      encBeginExit(actor,ref);
+    if(canStartle&&dist<sp.flee&&
+       ["linger","sit","curl"].indexOf(actor.state)>=0&&actor.state!=="curl")
+      encBeginFlee(actor,ref);
+    var moving=false,graze=false;
+    var speedMul=REDUCED?0.78:1;
+    if(sp.kind==="perch"){
+      if(actor.state==="sit"){
+        actor.x=actor.anchor.x;actor.z=actor.anchor.z;actor.y=actor.anchor.y;
+        foldWings(actor.g,1);
+        if(u.legs)u.legs.visible=true;
+        if(u.head){
+          var preen=Math.sin(t*0.32+actor.phase)>0.72;
+          u.head.rotation.y=preen?1.85:
+            (watch?clamp(Math.atan2(ref.x-actor.x,ref.z-actor.z)-actor.heading,-1,1):
+              Math.sin(t*1.7+actor.phase)*0.6);
+          u.head.rotation.x=preen?0.7:Math.max(0,Math.sin(t*2.3+actor.phase))*0.35;
+        }
+        if(u.tail&&u.tail.rotation)
+          u.tail.rotation.x=0.3+Math.max(0,Math.sin(t*3.1+actor.phase))*0.35;
+        actor.g.rotation.x=-0.18+Math.sin(t*1.3+actor.phase)*0.05;
+        if(actor.timer<0&&!watch){
+          actor.timer=5+Math.random()*8;
+          actor.heading+=(Math.random()-0.5)*1.6;
+        }
+      }else{ /* fly / flyExit */
+        moving=true;
+        var tx=actor.tx,tz=actor.tz,ty=actor.ty;
+        if(actor.state==="fly"&&actor.timer>1.2){
+          var ca=t*0.75+actor.phase;
+          tx=actor.homeX+Math.sin(ca)*10;tz=actor.homeZ+Math.cos(ca)*10;
+          ty=actor.anchor.y+5+Math.sin(t*0.9+actor.phase)*1.2;
+        }
+        actor.vel.x=lerp(actor.vel.x,(tx-actor.x)*0.55,dt*1.4);
+        actor.vel.z=lerp(actor.vel.z,(tz-actor.z)*0.55,dt*1.4);
+        actor.vel.y=lerp(actor.vel.y,(ty-actor.y)*0.7,dt*1.6);
+        var vlen=actor.vel.length(),maxV=sp.speed*2.4;
+        if(vlen>maxV)actor.vel.multiplyScalar(maxV/vlen);
+        actor.x+=actor.vel.x*dt;actor.z+=actor.vel.z*dt;actor.y+=actor.vel.y*dt;
+        actor.heading=Math.atan2(actor.vel.x,actor.vel.z);
+        flapWings(actor.g,Math.sin(t*(sp.id==="hornbill"?8:14)+actor.phase)*0.92);
+        actor.g.rotation.x=-0.28;actor.g.rotation.z=0.32;
+        if(actor.state==="fly"&&actor.timer<0){
+          if(dist>sp.flee+5){
+            actor.state="sit";actor.timer=6+Math.random()*10;
+            actor.anchor.set(actor.x,groundH(actor.x,actor.z)+
+              3.6+Math.random()*2.5,actor.z);
+            actor.homeX=actor.x;actor.homeZ=actor.z;
+          }else encBeginExit(actor,ref);
+        }
+        if(actor.state==="flyExit"&&(dist>66||actor.timer<0)){
+          encDeactivate(actor);return;
+        }
+      }
+    }else if(sp.kind==="arboreal"||sp.kind==="squirrel"){
+      if(actor.state==="sit"){
+        actor.g.position.lerp(actor.anchor,Math.min(1,dt*3));
+        actor.x=actor.g.position.x;actor.z=actor.g.position.z;
+        actor.y=actor.g.position.y;
+        actor.g.rotation.x=lerp(actor.g.rotation.x,0.1,dt*3);
+        if(watch)actor.heading=lerp(actor.heading,
+          Math.atan2(ref.x-actor.x,ref.z-actor.z),dt*1.6);
+        else actor.heading+=Math.sin(t*0.5+actor.phase)*dt*0.35;
+        if(sp.kind==="arboreal")encPosePrimate(actor,t,dt,"sit");
+        else{
+          u.head.rotation.y=Math.sin(t*2.2+actor.phase)*0.65;
+          if(u.tail[0])u.tail[0].rotation.x=Math.sin(t*3.2+actor.phase)*0.18;
+        }
+        if(actor.timer<0){
+          var roll=Math.random();
+          if(sp.id==="monkey"&&roll<0.3){
+            actor.state="ground";actor.timer=7;
+            actor.x=actor.anchor.x+2;actor.z=actor.anchor.z+1;
+            actor.homeX=actor.x;actor.homeZ=actor.z;
+            encWanderTarget(actor);
+          }else if(roll<0.68){
+            actor.state="swing";actor.timer=4+Math.random()*4;
+          }else{
+            actor.state="leap";actor.leapT=0;
+            actor.from.copy(actor.g.position);
+            var la=Math.random()*6.28,ld=7+Math.random()*10;
+            actor.to.set(actor.x+Math.sin(la)*ld,
+              actor.y+(Math.random()-0.5)*2,actor.z+Math.cos(la)*ld);
+            actor.anchor.copy(actor.to);
+            actor.homeX=actor.to.x;actor.homeZ=actor.to.z;
+          }
+        }
+      }else if(actor.state==="swing"){
+        var sw=Math.sin(t*2.05+actor.phase)*0.9;
+        actor.x=actor.anchor.x+Math.sin(actor.phase)*sw;
+        actor.z=actor.anchor.z+Math.cos(actor.phase)*sw;
+        actor.y=actor.anchor.y-1.15+Math.abs(Math.cos(t*2.05+actor.phase))*0.35;
+        actor.g.rotation.x=sw*0.52;
+        if(sp.kind==="arboreal")encPosePrimate(actor,t,dt,"swing");
+        else if(u.tail[0])u.tail[0].rotation.z=Math.sin(t*2.4+actor.phase)*0.25;
+        if(actor.timer<0){actor.state="sit";actor.timer=3+Math.random()*7;}
+      }else if(actor.state==="leap"||actor.state==="exitLeap"){
+        actor.leapT+=dt*(sp.id==="gibbon"?0.72:0.9);
+        var lt=Math.min(actor.leapT,1);
+        actor.g.position.lerpVectors(actor.from,actor.to,lt);
+        actor.g.position.y+=Math.sin(lt*Math.PI)*(sp.id==="gibbon"?2.2:1.6);
+        actor.x=actor.g.position.x;actor.z=actor.g.position.z;
+        actor.y=actor.g.position.y;
+        actor.heading=Math.atan2(actor.to.x-actor.from.x,actor.to.z-actor.from.z);
+        actor.g.rotation.x=-Math.cos(lt*Math.PI)*0.48;
+        if(sp.kind==="arboreal")encPosePrimate(actor,t,dt,"leap");
+        if(lt>=1){
+          if(actor.state==="exitLeap"&&(dist>34||actor.timer<0)){
+            encDeactivate(actor);return;
+          }
+          actor.anchor.copy(actor.to);actor.state="sit";
+          actor.timer=2.5+Math.random()*7;actor.g.rotation.x=0.1;
+        }
+      }else if(actor.state==="ground"||actor.state==="exit"||actor.state==="flee"){
+        moving=true;
+        var gSpeed=(actor.state==="flee"?5.2:2.4)*speedMul;
+        var arrivedG=steerTo(actor,dt,gSpeed,3.4);
+        avoidTrees(actor,0.65);
+        actor.y=groundH(actor.x,actor.z)+(sp.id==="monkey"?0.42:0);
+        actor.gait+=dt*8;
+        actor.g.rotation.x=sp.id==="monkey"?0.42:Math.sin(actor.gait)*0.14;
+        if(sp.kind==="arboreal")encPosePrimate(actor,t,dt,"ground");
+        if(actor.state==="ground"&&(arrivedG||actor.timer<0)){
+          actor.state="sit";actor.timer=3+Math.random()*6;
+          actor.anchor.set(actor.x,groundH(actor.x,actor.z)+2.8,actor.z);
+        }
+        if((actor.state==="exit"||actor.state==="flee")&&
+           (dist>58||(actor.timer<0&&dist>34))){
+          encDeactivate(actor);return;
+        }
+      }
+    }else if(sp.kind==="flutter"||sp.kind==="fly"){
+      moving=true;
+      if(actor.state==="linger"&&actor.timer<0){
+        actor.timer=4+Math.random()*6;encWanderTarget(actor);
+        actor.homeX=actor.tx;actor.homeZ=actor.tz;
+      }
+      if(actor.state==="dart"&&actor.timer<0){
+        actor.state=actor.life<0?"exit":"linger";actor.timer=5;
+        if(actor.state==="exit")encAwayTarget(actor,ref,46,0.7);
+      }
+      if(actor.state==="exit"||actor.state==="flyExit"){
+        actor.homeX=lerp(actor.homeX,actor.tx,dt*0.55);
+        actor.homeZ=lerp(actor.homeZ,actor.tz,dt*0.55);
+        if(dist>62||actor.timer<0&&dist>36){encDeactivate(actor);return;}
+      }else{
+        actor.homeX=lerp(actor.homeX,actor.tx,dt*0.35);
+        actor.homeZ=lerp(actor.homeZ,actor.tz,dt*0.35);
+      }
+      var orbitR=sp.id==="bat"?5.5:(sp.id==="dragonfly"?2.4:1.7);
+      var oa=t*(sp.id==="bat"?0.65:0.9)+actor.phase;
+      var nx=actor.homeX+Math.sin(oa)*orbitR+
+        Math.sin(t*1.7+actor.phase)*0.7;
+      var nz=actor.homeZ+Math.cos(oa*1.18)*orbitR;
+      actor.heading=Math.atan2(nx-actor.x,nz-actor.z);
+      actor.x=nx;actor.z=nz;
+      var baseH=sp.id==="bat"?5.2+Math.sin(t*0.8+actor.phase)*1.6:
+        sp.id==="dragonfly"?1.15:0.95;
+      actor.y=groundH(actor.x,actor.z)+baseH+
+        Math.sin(t*(sp.id==="bat"?2.2:3.1)+actor.phase)*0.32;
+      actor.g.rotation.x=sp.id==="bat"?-0.12:Math.sin(t*3+actor.phase)*0.18;
+      actor.g.rotation.z=sp.id==="bat"?Math.sin(oa)*0.42:0;
+      var flap=Math.sin(t*(sp.id==="bat"?11:sp.id==="dragonfly"?34:17)+
+        actor.phase*7)*(sp.id==="dragonfly"?0.42:1.02);
+      if(u.wings)u.wings.forEach(function(w){
+        w.pivot.rotation.z=w.side*flap;
+        if(w.outer&&w.outer!==w.pivot)w.outer.rotation.z=w.side*flap*0.5;
+      });
+    }else{
+      /* ground family: quadrupeds, cats, elephant, snake, hoppers, birds */
+      if(actor.state==="curl"){
+        graze=false;
+        actor.g.scale.y=lerp(actor.g.scale.y,0.82,dt*4);
+        if(actor.timer<0){
+          actor.g.scale.y=1;actor.state="exit";actor.timer=14;
+          encAwayTarget(actor,ref,34,0.8);
+        }
+      }else{
+        actor.g.scale.y=lerp(actor.g.scale.y,1,dt*4);
+        if(actor.state==="linger"){
+          var targetDist=Math.hypot(actor.tx-actor.x,actor.tz-actor.z);
+          if(watch&&(sp.kind==="cat"||sp.id==="rabbit"||sp.id==="deer"||
+             sp.id==="snake"||sp.id==="peacock")){
+            moving=false;graze=false;
+            actor.heading=lerp(actor.heading,
+              Math.atan2(ref.x-actor.x,ref.z-actor.z),dt*1.8);
+          }else if(targetDist>1.1){
+            moving=true;
+          }else{
+            graze=sp.kind!=="cat"&&sp.id!=="snake";
+            if(actor.timer<0){
+              actor.timer=3+Math.random()*6;
+              if(Math.random()<0.72)encWanderTarget(actor);
+            }
+          }
+        }else moving=true;
+        if(moving){
+          var baseSpeed=sp.speed;
+          if(actor.state==="flee")baseSpeed*=sp.id==="rabbit"?2.7:2.45;
+          else if(actor.state==="exit")baseSpeed*=1.55;
+          if(watch&&actor.state==="linger")baseSpeed*=0.72;
+          var arrived=steerTo(actor,dt,baseSpeed*speedMul,
+            actor.state==="flee"?3.6:1.9);
+          avoidTrees(actor,sp.id==="elephant"?1.6:sp.id==="gaur"?1.1:0.8);
+          if(arrived&&actor.state==="linger")actor.timer=Math.min(actor.timer,1.2);
+        }
+        if((actor.state==="exit"||actor.state==="flee")&&dist<sp.flee+3)
+          encAwayTarget(actor,ref,38,0.65);
+        if((actor.state==="exit"||actor.state==="flee")&&
+           (dist>62||(actor.timer<0&&dist>36))){
+          encDeactivate(actor);return;
+        }
+        if(actor.state==="flee"&&actor.timer<0&&dist>sp.flee+7){
+          actor.state="exit";actor.timer=13;
+          encAwayTarget(actor,ref,38,0.8);
+        }
+      }
+      var hopY=0;
+      if(sp.kind==="hop"||sp.kind==="waterHop"){
+        if(moving){
+          actor.hopPh+=dt*(actor.state==="flee"?11:7.5);
+          hopY=Math.abs(Math.sin(actor.hopPh))*(sp.id==="frog"?0.42:0.36);
+          actor.g.rotation.x=Math.sin(actor.hopPh)*0.2;
+        }else{
+          actor.g.rotation.x=watch&&sp.id==="rabbit"?-0.3:0.05;
+        }
+        if(u.head&&sp.id==="rabbit"){
+          u.head.rotation.x=graze?0.62+Math.sin(t*7+actor.phase)*0.07:
+            (watch?-0.24:-0.05);
+          u.ears.forEach(function(e){
+            e.g.rotation.x=lerp(e.g.rotation.x,
+              actor.state==="flee"?0.85:(watch?-0.08:0.34),dt*5);
+          });
+        }
+        if(u.extra&&sp.id==="frog"){
+          var croak=Math.max(0,Math.sin(t*1.2+actor.phase))>0.8?1:0;
+          var ts=1+croak*0.55;
+          u.extra.scale.set(0.078*ts,0.062*ts,0.072*ts);
+        }
+      }else if(sp.kind==="snake"){
+        var amp=moving?0.34:0.13,wave=t*(moving?7:2.2)+actor.phase;
+        u.segments.forEach(function(seg,i){
+          seg.position.x=Math.sin(wave-i*0.58)*amp*(0.25+i/15);
+          seg.position.y=0.1+Math.max(0,Math.sin(wave-i*0.58))*0.025;
+          seg.position.z=-i*0.21;
+        });
+        u.head.position.y=lerp(u.head.position.y,watch?0.42:0.15,dt*3);
+        u.head.rotation.x=watch?-0.28:Math.sin(t*2+actor.phase)*0.08;
+        u.head.rotation.y=watch?Math.sin(t*1.6+actor.phase)*0.22:0;
+        if(u.tongue)u.tongue.visible=Math.sin(t*2.7+actor.phase)>0.72;
+        actor.g.rotation.x=0;
+      }else if(sp.kind==="elephant"){
+        encPoseElephant(actor,t,dt,moving,watch);
+        actor.g.rotation.x=moving?Math.sin(actor.gait)*0.015:0;
+        hopY=moving?Math.abs(Math.sin(actor.gait))*0.04:0;
+      }else if(sp.kind==="display"||sp.kind==="groundBird"){
+        if(u.legs&&u.legs.forEach)u.legs.forEach(function(l,i){
+          l.hip.rotation.x=moving?Math.sin(actor.gait+i*Math.PI)*0.55:0;
+        });
+        if(moving)actor.gait+=dt*(actor.state==="flee"?11:6.5);
+        if(u.head){
+          u.head.rotation.x=graze?0.55+Math.max(0,Math.sin(t*5+actor.phase))*0.35:
+            Math.sin(t*2.2+actor.phase)*0.1;
+          u.head.rotation.y=watch?Math.sin(t*0.9+actor.phase)*0.3:
+            Math.sin(t*1.5+actor.phase)*0.4;
+        }
+        if(u.wings){
+          if(actor.state==="flee")flapWings(actor.g,Math.sin(t*15+actor.phase)*0.9);
+          else foldWings(actor.g,1);
+        }
+        if(sp.id==="peacock"&&u.extra){
+          var wantDisplay=(watch||Math.sin(t*0.24+actor.phase)>0.45)&&
+            actor.state==="linger"?1:0;
+          actor.display=lerp(actor.display,wantDisplay,dt*1.8);
+          u.extra.visible=actor.display>0.04;
+          u.extra.scale.setScalar(Math.max(actor.display,0.001));
+          if(u.tail[0])u.tail[0].visible=actor.display<0.55;
+          if(actor.display>0.5)
+            actor.heading=lerp(actor.heading,
+              Math.atan2(ref.x-actor.x,ref.z-actor.z),dt*1.4);
+        }
+        hopY=moving&&actor.state==="flee"?Math.abs(Math.sin(actor.gait))*0.16:0;
+        actor.g.rotation.x=moving?Math.sin(actor.gait)*0.05:0;
+      }else{
+        encPoseQuadruped(actor,t,dt,moving,watch,graze);
+        var bound=sp.id==="otter"&&moving?Math.abs(Math.sin(actor.gait))*0.13:0;
+        hopY=bound+(moving?Math.abs(Math.sin(actor.gait))*0.03:0);
+        actor.g.rotation.x=sp.id==="otter"&&moving?
+          Math.sin(actor.gait)*0.16:(moving?Math.sin(actor.gait)*0.018:0);
+        if(sp.id==="bear"&&watch&&!moving)
+          actor.g.rotation.x=-0.1+Math.sin(t*1.1+actor.phase)*0.04;
+      }
+      actor.y=groundH(actor.x,actor.z)+hopY;
+    }
+    if(sp.kind!=="arboreal"&&sp.kind!=="squirrel"||
+       actor.state==="ground"||actor.state==="exit"||actor.state==="flee")
+      actor.g.position.set(actor.x,actor.y,actor.z);
+    else if(actor.state==="sit"||actor.state==="swing")
+      actor.g.position.set(actor.x,actor.y,actor.z);
+    actor.g.rotation.y=actor.heading;
+    if(sp.kind==="perch"&&actor.state==="sit")actor.g.rotation.z=0;
+  });
+}
+/* small internal hook so the encounter system can be exercised in tests
+   without waiting for a long walk; no UI is attached to it */
+window.__forestEncounters={
+  species:ENC_SPECIES.map(function(sp){return sp.id;}),
+  active:function(){
+    return activeEncounters.map(function(a){
+      return {id:a.sp.id,state:a.state,x:a.x,z:a.z,seen:a.seen};});},
+  spawn:function(id){
+    activeEncounters.slice().forEach(encDeactivate);
+    encTravel=0;encMoveTime=0;
+    var actor=spawnEncounter(id);
+    return actor?{id:actor.sp.id,x:actor.x,z:actor.z,
+      count:activeEncounters.length}:null;
+  },
+  clear:function(){activeEncounters.slice().forEach(encDeactivate);}
+};
 /* ================= atmosphere: clouds, rain, fireflies, leaves ================= */
 var clouds=[];
 (function(){
@@ -3797,9 +5472,9 @@ function loadWeatherCache(){
 }
 /* ---- persistence: last position is sacred, never reset on reopen ---- */
 var SAVE_KEY="forest-save-v1",saveReady=false,lastSaveAt=0,lastSaveSig="";
-function saveState(){
-  if(!saveReady)return;
-  var payload={
+var foundAt={},playSec=0,encounterCount=0,lastSongName=null,localSavedAt=0;
+function buildPayload(savedAt){
+  return {
     v:1,x:player.pos.x,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,
     mode:state.mode,time:state.time,weather:state.weather,
     timeMode:state.timeMode,weatherMode:state.weatherMode,
@@ -3809,9 +5484,18 @@ function saveState(){
     fly:{x:fly.target.x,y:fly.target.y,z:fly.target.z,
       radius:fly.radius,theta:fly.theta,phi:fly.phi},
     lat:weatherInfo.lat,lon:weatherInfo.lon,label:weatherInfo.label,
-    found:Object.keys(foundSet),walked:Math.round(walkedM),
-    savedAt:Date.now()
+    found:Object.keys(foundSet),foundAt:foundAt,
+    walked:Math.round(walkedM),
+    stats:{walked:Math.round(walkedM),playSec:Math.round(playSec),
+      encounters:encounterCount},
+    music:{generated:typeof musicOn!=="undefined"&&!!musicOn,
+      songName:lastSongName},
+    savedAt:savedAt||Date.now()
   };
+}
+function saveState(){
+  if(!saveReady)return;
+  var payload=buildPayload(Date.now());
   /* dirty check: skip the write entirely when nothing meaningful changed */
   var sig=JSON.stringify(payload,function(k,v){
     if(k==="savedAt")return 0;
@@ -3819,8 +5503,9 @@ function saveState(){
   if(sig===lastSaveSig)return;
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
-    lastSaveSig=sig;lastSaveAt=Date.now();
+    lastSaveSig=sig;lastSaveAt=Date.now();localSavedAt=payload.savedAt;
   }catch(e){/* storage unavailable: session still works */}
+  if(typeof scheduleSync==="function")scheduleSync();
 }
 function loadSave(){
   var saved=null;
@@ -3829,6 +5514,10 @@ function loadSave(){
     if(raw)saved=JSON.parse(raw);
   }catch(e){saved=null;}
   if(!saved||typeof saved!=="object"||Array.isArray(saved)||saved.v!==1)return false;
+  applySaveData(saved);
+  return true;
+}
+function applySaveData(saved){
   function num(v,fallback){return typeof v==="number"&&isFinite(v)?v:fallback;}
   if(["walk","fly"].indexOf(saved.mode)>=0)state.mode=saved.mode;
   if(["day","evening","night"].indexOf(saved.time)>=0)state.time=saved.time;
@@ -3859,19 +5548,37 @@ function loadSave(){
   }
   if(Array.isArray(saved.found)){
     var known={};JOURNAL.forEach(function(j){known[j.id]=true;});
-    saved.found.slice(0,64).forEach(function(id){
+    saved.found.slice(0,96).forEach(function(id){
       if(typeof id==="string"&&known[id])foundSet[id]=true;});
   }
   walkedM=clamp(num(saved.walked,0),0,10000000);
+  if(saved.stats&&typeof saved.stats==="object"&&!Array.isArray(saved.stats)){
+    walkedM=Math.max(walkedM,clamp(num(saved.stats.walked,0),0,10000000));
+    playSec=clamp(num(saved.stats.playSec,0),0,100000000);
+    encounterCount=Math.round(clamp(num(saved.stats.encounters,0),0,1000000));
+  }
+  if(saved.foundAt&&typeof saved.foundAt==="object"&&
+     !Array.isArray(saved.foundAt)){
+    Object.keys(saved.foundAt).slice(0,96).forEach(function(id){
+      var ts=saved.foundAt[id];
+      if(foundSet[id]&&typeof ts==="number"&&isFinite(ts)&&ts>0)
+        foundAt[id]=ts;});
+  }
+  if(saved.music&&typeof saved.music==="object"&&
+     typeof saved.music.songName==="string"&&saved.music.songName)
+    lastSongName=saved.music.songName.slice(0,120);
+  if(typeof saved.savedAt==="number"&&isFinite(saved.savedAt))
+    localSavedAt=saved.savedAt;
   if(validLat(saved.lat)&&validLon(saved.lon)){
     weatherInfo.lat=saved.lat;weatherInfo.lon=saved.lon;
     if(typeof saved.label==="string")weatherInfo.label=saved.label.slice(0,60);
   }
-  return true;
 }
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden"){
-    saveState();suspendAudio();
+    saveState();
+    if(typeof flushSyncKeepalive==="function")flushSyncKeepalive();
+    suspendAudio();
     loopPaused=true;cancelAnimationFrame(frameId);
   }else{
     lastNow=performance.now(); /* resume cleanly, no position/time jump */
@@ -4293,24 +6000,88 @@ var JOURNAL=[
   {id:"hilltop",ic:"⛰️",name:"တောစပ် တောင်ကုန်းထိပ်",kind:"place",
    pos:function(){return[0,0];},r:0,
    test:function(x,z){return Math.max(Math.abs(x),Math.abs(z))>452;}},
-  {id:"elephant",ic:"🐘",name:"ဆင်မိသားစု",kind:"animal",r:36,
-   pos:function(){return elephants.length?[elephants[0].x,elephants[0].z]:null;}},
-  {id:"deer",ic:"🦌",name:"သမင်လေးများ",kind:"animal",r:21,
-   pos:function(){return nearestOf(deerList);}},
-  {id:"rabbit",ic:"🐇",name:"ယုန်လေးများ",kind:"animal",r:15,
-   pos:function(){return nearestOf(rabbits);}},
-  {id:"frog",ic:"🐸",name:"ကန်စပ်က ဖားလေး",kind:"animal",r:13,
-   pos:function(){return frog?[frog.userData.x,frog.userData.z]:null;}},
-  {id:"monkey",ic:"🐒",name:"မျောက်လေးများ",kind:"animal",r:25,
+  {id:"elephant",ic:"🐘",name:"ဆင်မိသားစု",kind:"animal",r:40,
+   pos:function(){return encounterPos("elephant")||
+     (elephants.length?[elephants[0].x,elephants[0].z]:null);}},
+  {id:"deer",ic:"🦌",name:"သမင်လေးများ",kind:"animal",r:24,
+   pos:function(){return encounterPos("deer")||nearestOf(deerList);}},
+  {id:"rabbit",ic:"🐇",name:"ယုန်လေးများ",kind:"animal",r:17,
+   pos:function(){return encounterPos("rabbit")||nearestOf(rabbits);}},
+  {id:"frog",ic:"🐸",name:"ဖားလေး",kind:"animal",r:14,
+   pos:function(){return encounterPos("frog")||
+     (frog?[frog.userData.x,frog.userData.z]:null);}},
+  {id:"monkey",ic:"🐒",name:"မျောက်လေးများ",kind:"animal",r:27,
    pos:function(){
+     var enc=encounterPos("monkey");if(enc)return enc;
      var best=null,bd=1e9;
      monkeys.forEach(function(mk){
        var d=Math.hypot(mk.g.position.x-camera.position.x,
          mk.g.position.z-camera.position.z);
        if(d<bd){bd=d;best=[mk.g.position.x,mk.g.position.z];}});
      return best;}},
-  {id:"tiger",ic:"🐅",name:"ကျား",kind:"animal",r:27,
-   pos:function(){return nearestOf(tigers);}}
+  {id:"tiger",ic:"🐅",name:"ကျား",kind:"animal",r:32,
+   pos:function(){return encounterPos("tiger")||nearestOf(tigers);}},
+  {id:"snake",ic:"🐍",name:"မြွေ",kind:"animal",r:18,
+   pos:function(){return encounterPos("snake");}},
+  {id:"bird",ic:"🐦",name:"ငှက်လေးများ",kind:"animal",r:24,
+   pos:function(){
+     var enc=encounterPos("bird");if(enc)return enc;
+     var best=null,bd=1e9;
+     perchedBirds.concat(flyBirds).forEach(function(b){
+       var d=Math.hypot(b.g.position.x-camera.position.x,
+         b.g.position.z-camera.position.z);
+       if(d<bd){bd=d;best=[b.g.position.x,b.g.position.z];}});
+     return best;}},
+  {id:"boar",ic:"🐗",name:"တောဝက်",kind:"animal",r:26,
+   pos:function(){return encounterPos("boar");}},
+  {id:"bear",ic:"🐻",name:"ဝက်ဝံ",kind:"animal",r:32,
+   pos:function(){return encounterPos("bear");}},
+  {id:"leopard",ic:"🐆",name:"ကျားသစ်",kind:"animal",r:32,
+   pos:function(){return encounterPos("leopard");}},
+  {id:"jackal",ic:"🦊",name:"မြေခွေး",kind:"animal",r:28,
+   pos:function(){return encounterPos("jackal");}},
+  {id:"squirrel",ic:"🐿️",name:"ရှဉ့်",kind:"animal",r:18,
+   pos:function(){return encounterPos("squirrel")||
+     (squirrel?[squirrel.position.x,squirrel.position.z]:null);}},
+  {id:"porcupine",ic:"🦔",name:"ဖြူကောင်",kind:"animal",r:18,
+   pos:function(){return encounterPos("porcupine");}},
+  {id:"peacock",ic:"🦚",name:"ဒေါင်း",kind:"animal",r:26,
+   pos:function(){return encounterPos("peacock");}},
+  {id:"hornbill",ic:"🦜",name:"အောက်ချင်းငှက်",kind:"animal",r:30,
+   pos:function(){return encounterPos("hornbill");}},
+  {id:"owl",ic:"🦉",name:"ဇီးကွက်",kind:"animal",r:24,
+   pos:function(){return encounterPos("owl");}},
+  {id:"bat",ic:"🦇",name:"လင်းနို့",kind:"animal",r:20,
+   pos:function(){return encounterPos("bat");}},
+  {id:"butterfly",ic:"🦋",name:"လိပ်ပြာ",kind:"animal",r:14,
+   pos:function(){
+     var enc=encounterPos("butterfly");if(enc)return enc;
+     var best=null,bd=1e9;
+     butterflies.forEach(function(b){
+       var d=Math.hypot(b.g.position.x-camera.position.x,
+         b.g.position.z-camera.position.z);
+       if(d<bd){bd=d;best=[b.g.position.x,b.g.position.z];}});
+     return best;}},
+  {id:"dragonfly",ic:"🪰",name:"ပုစဉ်းရင်ကွဲ",kind:"animal",r:14,
+   pos:function(){return encounterPos("dragonfly");}},
+  {id:"turtle",ic:"🐢",name:"လိပ်",kind:"animal",r:15,
+   pos:function(){return encounterPos("turtle");}},
+  {id:"gibbon",ic:"🦧",name:"မျောက်လွှဲကျော်",kind:"animal",r:30,
+   pos:function(){return encounterPos("gibbon");}},
+  {id:"pangolin",ic:"🦔",name:"သင်းခွေချပ်",kind:"animal",r:17,
+   pos:function(){return encounterPos("pangolin");}},
+  {id:"civet",ic:"🐱",name:"ကြောင်ကတိုး",kind:"animal",r:22,
+   pos:function(){return encounterPos("civet");}},
+  {id:"mongoose",ic:"🦡",name:"မြွေပါ",kind:"animal",r:19,
+   pos:function(){return encounterPos("mongoose");}},
+  {id:"otter",ic:"🦦",name:"ဖျံ",kind:"animal",r:20,
+   pos:function(){return encounterPos("otter");}},
+  {id:"kingfisher",ic:"🐦",name:"ပိန်ညင်း",kind:"animal",r:20,
+   pos:function(){return encounterPos("kingfisher");}},
+  {id:"junglefowl",ic:"🐓",name:"တောကြက်",kind:"animal",r:20,
+   pos:function(){return encounterPos("junglefowl");}},
+  {id:"gaur",ic:"🐂",name:"ပြောင်",kind:"animal",r:34,
+   pos:function(){return encounterPos("gaur");}}
 ];
 function nearestOf(list){
   var best=null,bd=1e9;
@@ -4346,7 +6117,9 @@ function renderJournal(){
     Math.round(n/JOURNAL.length*100)+"%";
   document.getElementById("walkStats").textContent=
     "🚶 လျှောက်ခဲ့တဲ့ အကွာအဝေး — "+
-    (walkedM>=1000?(walkedM/1000).toFixed(2)+" km":Math.round(walkedM)+" m");
+    (walkedM>=1000?(walkedM/1000).toFixed(2)+" km":Math.round(walkedM)+" m")+
+    " · ⏱️ "+Math.floor(playSec/60)+" မိနစ်"+
+    " · 🐾 တောကောင်တွေ့ဆုံမှု "+encounterCount+" ကြိမ်";
 }
 var discoverReadyAt=0;
 function checkDiscoveries(){
@@ -4364,6 +6137,7 @@ function checkDiscoveries(){
     }
     if(hit){
       foundSet[j.id]=true;
+      if(!foundAt[j.id])foundAt[j.id]=Date.now();
       renderJournal();saveState();
       showToast(j.ic+" တွေ့ရှိပါပြီ — "+j.name+
         '<span class="sub">စူးစမ်းမှတ်တမ်း '+foundCount()+" / "+JOURNAL.length+
@@ -4565,6 +6339,7 @@ $("songFile").addEventListener("change",function(e){
   if(oldURL)URL.revokeObjectURL(oldURL); /* revoke only after src switched */
   songAudio.volume=state.musicVolume;
   if(musicOn)setMusic(false);           /* own song replaces the generated one */
+  lastSongName=file.name;saveState();
   songAudio.play().then(function(){
     $("songName").style.display="block";
     $("songName").textContent="🎧 ဖွင့်နေပါတယ် — "+file.name;
@@ -4697,6 +6472,482 @@ function adaptQuality(dt){
   }
 }
 
+/* ================= account login + cloud sync (Supabase) =================
+   Optional: the game starts and plays fully without login. Same Supabase
+   project and same email+password account as AI Studio Demo; Forest data
+   lives in its own public.forest_data row (own-row RLS), so the two apps
+   never collide. The publishable key below is a public client key — row
+   security, not the key, protects each user's data.
+   Auth + PostgREST are called directly over REST (no SDK, single file). */
+var SB_URL="https://byhocfzwlbhzmkusnflx.supabase.co";
+var SB_KEY="sb_publishable_TTe0Edac7tcvgn77Kns6Vw_ix7AVHXY";
+var AUTH_KEY="forest-auth-v1",SYNC_META_KEY="forest-sync-v1";
+var sbSession=null,syncTimer=null,syncBusy=false,syncPending=false;
+var lastSyncedAt=0,deleteArmed=false,acctBusy=false,syncSuppressed=false;
+
+function sbLoadSession(){
+  try{
+    var raw=localStorage.getItem(AUTH_KEY);
+    if(!raw)return null;
+    var s=JSON.parse(raw);
+    if(s&&s.access_token&&s.refresh_token&&s.user&&s.user.id&&s.user.email)
+      return s;
+  }catch(e){}
+  return null;
+}
+function sbSaveSession(s){
+  sbSession=s;
+  try{
+    if(s)localStorage.setItem(AUTH_KEY,JSON.stringify(s));
+    else localStorage.removeItem(AUTH_KEY);
+  }catch(e){}
+}
+function syncMetaLoad(){
+  try{
+    var m=JSON.parse(localStorage.getItem(SYNC_META_KEY)||"null");
+    if(m&&typeof m==="object"){
+      lastSyncedAt=(typeof m.lastSyncedAt==="number")?m.lastSyncedAt:0;
+      syncPending=!!m.pending;syncSuppressed=!!m.suppressed;
+    }
+  }catch(e){}
+}
+function syncMetaSave(){
+  try{localStorage.setItem(SYNC_META_KEY,JSON.stringify(
+    {lastSyncedAt:lastSyncedAt,pending:syncPending,suppressed:syncSuppressed}));}catch(e){}
+}
+function acctMsg(text,kind){
+  var el=$("acctMsg");if(!el)return;
+  el.textContent=text||"";
+  el.className=kind||"";
+}
+function fmtSyncTime(ts){
+  if(!ts)return "မလုပ်ရသေး";
+  var d=new Date(ts);
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+
+    " ("+d.getDate()+"/"+(d.getMonth()+1)+")";
+}
+function renderAccount(statusText){
+  var loggedIn=!!sbSession;
+  $("acctOut").hidden=loggedIn;
+  $("acctIn").hidden=!loggedIn;
+  if(loggedIn){
+    $("acctStatus").textContent="👤 "+sbSession.user.email+" နဲ့ login ဝင်ထားပါတယ်";
+    var st=statusText;
+    if(!st){
+      if(syncSuppressed)st="🗑️ Cloud data ဖျက်ထားပါတယ် — ပြန်တင်ချင်ရင် Sync နှိပ်ပါ";
+      else if(syncBusy)st="☁️ Sync လုပ်နေပါတယ်…";
+      else if(syncPending)st="📴 Sync စောင့်နေပါတယ် — အင်တာနက်ရရင် အလိုအလျောက် တင်ပေးပါမယ်";
+      else st="☁️ Sync ပြီးပါပြီ";
+    }
+    $("syncStatus").textContent=st+" · နောက်ဆုံး sync: "+fmtSyncTime(lastSyncedAt);
+  }else{
+    $("acctStatus").textContent=
+      "Account မဝင်ရသေးပါဘူး — login မဝင်ဘဲလည်း ကစားလို့ရပါတယ်။";
+  }
+  ["signInBtn","signUpBtn","resetPassBtn","syncNowBtn","signOutBtn",
+   "deleteCloudBtn"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=acctBusy||syncBusy;});
+}
+
+/* ---- pure merge: journal/sightings union, stats max, newer position wins ---- */
+function mergeForestData(local,remote){
+  function obj(v){return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
+  function num(v){return (typeof v==="number"&&isFinite(v))?v:0;}
+  local=obj(local);remote=obj(remote);
+  var localAt=num(local.savedAt),remoteAt=num(remote.savedAt);
+  var newer=remoteAt>localAt?remote:local;
+  var older=newer===remote?local:remote;
+  var out={},k;
+  for(k in older)out[k]=older[k];
+  for(k in newer)out[k]=newer[k];
+  /* discoveries: union of both, earliest first-sighting time kept */
+  var found={},foundAt={};
+  [local,remote].forEach(function(src){
+    (Array.isArray(src.found)?src.found:[]).forEach(function(id){
+      if(typeof id==="string"&&id&&id.length<=40)found[id]=true;});
+    var fa=obj(src.foundAt);
+    Object.keys(fa).forEach(function(id){
+      var ts=fa[id];
+      if(typeof ts==="number"&&isFinite(ts)&&ts>0&&
+         (!foundAt[id]||ts<foundAt[id]))foundAt[id]=ts;});
+  });
+  out.found=Object.keys(found);
+  out.foundAt={};
+  out.found.forEach(function(id){if(foundAt[id])out.foundAt[id]=foundAt[id];});
+  /* stats: keep the best of both devices */
+  function stat(src,key){
+    var st=obj(src.stats);
+    var v=num(st[key]);
+    if(key==="walked")v=Math.max(v,num(src.walked));
+    return v;
+  }
+  out.stats={
+    walked:Math.max(stat(local,"walked"),stat(remote,"walked")),
+    playSec:Math.max(stat(local,"playSec"),stat(remote,"playSec")),
+    encounters:Math.max(stat(local,"encounters"),stat(remote,"encounters"))
+  };
+  out.walked=out.stats.walked;
+  out.v=1;
+  out.savedAt=Math.max(localAt,remoteAt);
+  return out;
+}
+
+/* ---- pure auth/data error mapping to Burmese guidance ---- */
+function mapSbError(status,body){
+  var msg="",code="";
+  if(body&&typeof body==="object"){
+    msg=String(body.msg||body.message||body.error_description||
+      body.error||body.hint||"");
+    code=String(body.code||body.error_code||"");
+  }
+  var low=(msg+" "+code).toLowerCase();
+  if(status===0||low.indexOf("failed to fetch")>=0||
+     low.indexOf("network")>=0)
+    return "📴 အင်တာနက် မရပါဘူး — ဆက်သွယ်မှု စစ်ပြီး ထပ်စမ်းကြည့်ပါနော်။";
+  if(low.indexOf("email not confirmed")>=0)
+    return "📧 Email အတည်ပြုဖို့ လိုပါတယ် — inbox (spam အပါအဝင်) ထဲက "+
+      "အတည်ပြုလင့်ခ်ကို အရင်နှိပ်ပြီးမှ login ဝင်ပါနော်။";
+  if(low.indexOf("invalid login credentials")>=0||
+     low.indexOf("invalid_credentials")>=0)
+    return "🔑 Email ဒါမှမဟုတ် password မှားနေပါတယ် — ပြန်စစ်ပြီး ထပ်စမ်းကြည့်ပါနော်။";
+  if(low.indexOf("already registered")>=0||low.indexOf("already exists")>=0||
+     low.indexOf("user_already_exists")>=0)
+    return "👤 ဒီ email နဲ့ account ရှိပြီးသားပါ — Login ဝင်ကြည့်ပါနော်။";
+  if(low.indexOf("password")>=0&&(low.indexOf("weak")>=0||
+     low.indexOf("at least")>=0||low.indexOf("short")>=0))
+    return "🔑 Password က တိုလွန်း/အားနည်းလွန်းပါတယ် — အနည်းဆုံး ၆ လုံး၊ "+
+      "ခန့်မှန်းရခက်တာ သုံးပါနော်။";
+  if(low.indexOf("invalid email")>=0||low.indexOf("email_address_invalid")>=0)
+    return "📧 Email ပုံစံ မမှန်ပါဘူး — ပြန်စစ်ကြည့်ပါနော်။";
+  if(status===429||low.indexOf("rate limit")>=0||low.indexOf("too many")>=0)
+    return "⏳ ခဏစောင့်ပြီးမှ ထပ်စမ်းကြည့်ပါနော် (ခဏခဏ နှိပ်မိလို့ပါ)။";
+  if(status===404||code==="PGRST205"||code==="42P01"||
+     low.indexOf("forest_data")>=0)
+    return "☁️ Cloud table (forest_data) မရှိသေးပါဘူး — Supabase SQL Editor မှာ "+
+      "forest_data table ဆောက်တဲ့ SQL ကို အရင် run ပေးဖို့ လိုပါတယ်။";
+  if(status===401||status===403)
+    return "🔑 Login သက်တမ်း ကုန်သွားပါပြီ — logout ထွက်ပြီး ပြန်ဝင်ကြည့်ပါနော်။";
+  return "တစ်ခုခု မှားသွားပါတယ်"+(msg?" — "+msg:"")+" ။ ထပ်စမ်းကြည့်ပါနော်။";
+}
+
+function sbFetch(path,opts){
+  opts=opts||{};
+  var headers={"apikey":SB_KEY,"Content-Type":"application/json"};
+  if(opts.token)headers["Authorization"]="Bearer "+opts.token;
+  if(opts.prefer)headers["Prefer"]=opts.prefer;
+  var init={method:opts.method||"GET",headers:headers};
+  if(opts.body!==undefined)init.body=JSON.stringify(opts.body);
+  if(opts.keepalive)init.keepalive=true;
+  return fetch(SB_URL+path,init).then(function(r){
+    return r.text().then(function(text){
+      var data=null;
+      if(text){try{data=JSON.parse(text);}catch(e){data=null;}}
+      if(!r.ok){
+        var err=new Error("supabase "+r.status);
+        err.status=r.status;err.body=data;
+        throw err;
+      }
+      return data;
+    });
+  },function(netErr){
+    var err=new Error("network");err.status=0;err.body=null;
+    throw err;
+  });
+}
+function sbStoreAuth(data){
+  if(!data||!data.access_token||!data.user)return false;
+  sbSaveSession({
+    access_token:data.access_token,
+    refresh_token:data.refresh_token,
+    expires_at:data.expires_at||
+      (Math.floor(Date.now()/1000)+(data.expires_in||3600)),
+    user:{id:data.user.id,email:data.user.email}
+  });
+  return true;
+}
+function sbRefresh(){
+  if(!sbSession||!sbSession.refresh_token)
+    return Promise.reject({status:401,body:null});
+  return sbFetch("/auth/v1/token?grant_type=refresh_token",{
+    method:"POST",body:{refresh_token:sbSession.refresh_token}
+  }).then(function(data){
+    if(!sbStoreAuth(data))throw {status:401,body:null};
+    return sbSession;
+  });
+}
+function sbEnsureToken(){
+  if(!sbSession)return Promise.reject({status:401,body:null});
+  var nowSec=Math.floor(Date.now()/1000);
+  if(sbSession.expires_at&&sbSession.expires_at-nowSec>90)
+    return Promise.resolve(sbSession);
+  return sbRefresh();
+}
+/* data call with one refresh-and-retry on 401 */
+function sbData(path,opts){
+  return sbEnsureToken().then(function(sess){
+    opts.token=sess.access_token;
+    return sbFetch(path,opts);
+  }).catch(function(err){
+    if(err&&err.status===401&&sbSession){
+      return sbRefresh().then(function(sess){
+        opts.token=sess.access_token;
+        return sbFetch(path,opts);
+      });
+    }
+    throw err;
+  });
+}
+function sbPull(){
+  var uid=encodeURIComponent(sbSession.user.id);
+  return sbData("/rest/v1/forest_data?user_id=eq."+uid+
+    "&select=data,updated_at",{});
+}
+function sbPush(payload,keepalive){
+  return sbData("/rest/v1/forest_data?on_conflict=user_id",{
+    method:"POST",
+    prefer:"resolution=merge-duplicates,return=minimal",
+    keepalive:!!keepalive,
+    body:{user_id:sbSession.user.id,data:payload,
+      updated_at:new Date().toISOString()}
+  });
+}
+
+/* apply a merged payload to the live game (position/settings from the
+   newer side, journal/stats already unioned/maxed by the merge) */
+function applyMergedData(merged){
+  var prevSeed=state.seed,prevDensity=state.density;
+  var prevLat=weatherInfo.lat,prevLon=weatherInfo.lon;
+  applySaveData(merged);
+  if(state.seed!==prevSeed||state.density!==prevDensity)buildForest();
+  placeCamera(0);
+  refreshUIFromState();
+  renderJournal();
+  if(weatherInfo.lat!==prevLat||weatherInfo.lon!==prevLon)
+    fetchWeather(true);
+  lastSaveSig="";saveState();
+}
+
+/* full sync: pull -> merge -> apply -> push merged back */
+function syncNow(reason){
+  if(!sbSession||syncBusy)return Promise.resolve(false);
+  if(syncSuppressed){
+    if(reason!=="manual"&&reason!=="login"){
+      renderAccount();return Promise.resolve(false);}
+    syncSuppressed=false;syncMetaSave();
+  }
+  if(!navigator.onLine){
+    syncPending=true;syncMetaSave();renderAccount();
+    return Promise.resolve(false);
+  }
+  syncBusy=true;renderAccount();
+  var local=buildPayload(localSavedAt||Date.now());
+  return sbPull().then(function(rows){
+    var remote=(rows&&rows.length&&rows[0].data)?rows[0].data:null;
+    var merged=remote?mergeForestData(local,remote):local;
+    applyMergedData(merged);
+    merged=buildPayload(Math.max(Date.now(),merged.savedAt||0));
+    return sbPush(merged);
+  }).then(function(){
+    syncPending=false;lastSyncedAt=Date.now();syncMetaSave();
+    syncBusy=false;renderAccount();
+    if(reason==="manual")acctMsg("☁️ Sync ပြီးပါပြီ။","ok");
+    return true;
+  }).catch(function(err){
+    syncBusy=false;
+    if(err&&err.status===401){
+      sbSaveSession(null);syncPending=false;syncMetaSave();
+      renderAccount();
+      acctMsg(mapSbError(401,null),"err");
+    }else{
+      syncPending=true;syncMetaSave();renderAccount();
+      if(reason==="manual"||reason==="login")
+        acctMsg(mapSbError(err?err.status:0,err?err.body:null),"err");
+    }
+    return false;
+  });
+}
+/* debounced auto-push after local saves (journal, position, settings) */
+function scheduleSync(){
+  if(!sbSession||syncBusy||syncSuppressed)return;
+  syncPending=true;syncMetaSave();
+  if(syncTimer)return;               /* max-wait: first schedule wins */
+  syncTimer=setTimeout(function(){
+    syncTimer=null;
+    if(!sbSession||syncBusy)return;
+    if(!navigator.onLine){renderAccount();return;}
+    syncBusy=true;renderAccount();
+    sbPush(buildPayload(localSavedAt||Date.now())).then(function(){
+      syncPending=false;lastSyncedAt=Date.now();syncMetaSave();
+      syncBusy=false;renderAccount();
+    }).catch(function(err){
+      syncBusy=false;
+      if(err&&err.status===401){
+        sbSaveSession(null);syncPending=false;syncMetaSave();
+        acctMsg(mapSbError(401,null),"err");
+      }
+      renderAccount();
+    });
+  },6000);
+}
+function flushSyncKeepalive(){
+  if(!sbSession||!syncPending||syncBusy)return;
+  /* best-effort last push as the page hides; pending flag stays until a
+     confirmed sync, so nothing is silently lost if this one drops */
+  try{sbPush(buildPayload(localSavedAt||Date.now()),true)
+    .catch(function(){});}catch(e){}
+}
+
+function acctInputs(){
+  var email=$("acctEmail").value.trim().toLowerCase();
+  var pass=$("acctPass").value;
+  if(!email||email.indexOf("@")<1){
+    acctMsg("📧 Email အရင် ဖြည့်ပါနော်။","err");return null;}
+  if(!pass||pass.length<6){
+    acctMsg("🔑 Password အနည်းဆုံး ၆ လုံး ဖြည့်ပါနော်။","err");return null;}
+  return {email:email,password:pass};
+}
+function afterLogin(){
+  syncSuppressed=false;syncMetaSave();
+  $("acctPass").value="";
+  deleteArmed=false;$("deleteCloudBtn").classList.remove("armed");
+  $("deleteCloudBtn").textContent="🗑️ Cloud data ဖျက်ရန်";
+  renderAccount();
+  acctMsg("👤 Login ဝင်ပြီးပါပြီ — cloud နဲ့ sync လုပ်နေပါတယ်…","ok");
+  syncNow("login").then(function(ok){
+    if(ok)acctMsg("☁️ Login + sync ပြီးပါပြီ — မှတ်တမ်းတွေ ပေါင်းစည်းထားပါတယ်။","ok");
+  });
+}
+function wireAccount(){
+  $("signInBtn").addEventListener("click",function(){
+    var cred=acctInputs();if(!cred||acctBusy)return;
+    acctBusy=true;renderAccount();acctMsg("🔑 Login ဝင်နေပါတယ်…");
+    sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:cred})
+    .then(function(data){
+      acctBusy=false;
+      if(sbStoreAuth(data))afterLogin();
+      else acctMsg(mapSbError(401,null),"err");
+      renderAccount();
+    }).catch(function(err){
+      acctBusy=false;renderAccount();
+      acctMsg(mapSbError(err?err.status:0,err?err.body:null),"err");
+    });
+  });
+  $("signUpBtn").addEventListener("click",function(){
+    var cred=acctInputs();if(!cred||acctBusy)return;
+    acctBusy=true;renderAccount();acctMsg("✨ Account ဖွင့်နေပါတယ်…");
+    sbFetch("/auth/v1/signup",{method:"POST",body:cred})
+    .then(function(data){
+      acctBusy=false;
+      /* with email confirmation on, Supabase returns a user with no
+         session (and an empty identities list if already registered) */
+      var identities=data&&((data.user&&data.user.identities)||data.identities);
+      if(data&&data.access_token&&sbStoreAuth(data)){afterLogin();}
+      else if(identities&&identities.length===0){
+        acctMsg("👤 ဒီ email နဲ့ account ရှိပြီးသားပါ — Login ဝင်ကြည့်ပါနော်။","err");
+      }else{
+        acctMsg("📧 Account ဖွင့်ပြီးပါပြီ — email inbox (spam အပါအဝင်) ထဲက "+
+          "အတည်ပြုလင့်ခ်ကို နှိပ်ပြီးမှ ဒီမှာ login ဝင်ပါနော်။","ok");
+      }
+      renderAccount();
+    }).catch(function(err){
+      acctBusy=false;renderAccount();
+      acctMsg(mapSbError(err?err.status:0,err?err.body:null),"err");
+    });
+  });
+  $("resetPassBtn").addEventListener("click",function(){
+    var email=$("acctEmail").value.trim().toLowerCase();
+    if(!email||email.indexOf("@")<1){
+      acctMsg("📧 Reset email ပို့ဖို့ email အရင် ဖြည့်ပါနော်။","err");return;}
+    if(acctBusy)return;
+    acctBusy=true;renderAccount();
+    sbFetch("/auth/v1/recover",{method:"POST",body:{email:email}})
+    .then(function(){
+      acctBusy=false;renderAccount();
+      acctMsg("📧 Password reset email ပို့ပြီးပါပြီ — inbox ကို စစ်ကြည့်ပါနော်။","ok");
+    }).catch(function(err){
+      acctBusy=false;renderAccount();
+      acctMsg(mapSbError(err?err.status:0,err?err.body:null),"err");
+    });
+  });
+  $("syncNowBtn").addEventListener("click",function(){
+    acctMsg("");syncNow("manual");});
+  $("signOutBtn").addEventListener("click",function(){
+    if(acctBusy)return;
+    acctBusy=true;renderAccount();
+    var done=function(){
+      acctBusy=false;sbSaveSession(null);
+      syncPending=false;syncMetaSave();deleteArmed=false;
+      renderAccount();
+      acctMsg("🚪 Logout ထွက်ပြီးပါပြီ — ဒီဖုန်းထဲက မှတ်တမ်းတွေကတော့ ဆက်ရှိနေပါမယ်။","ok");
+    };
+    /* push anything pending first, then end the session server-side */
+    var pre=syncPending?syncNow("manual"):Promise.resolve(true);
+    pre.then(function(){
+      if(!sbSession)return null;
+      return sbFetch("/auth/v1/logout",{method:"POST",
+        token:sbSession.access_token,body:{}}).catch(function(){});
+    }).then(done,done);
+  });
+  $("deleteCloudBtn").addEventListener("click",function(){
+    if(!sbSession||acctBusy)return;
+    if(!deleteArmed){
+      deleteArmed=true;
+      $("deleteCloudBtn").classList.add("armed");
+      $("deleteCloudBtn").textContent="⚠️ သေချာလား? Cloud data အကုန် ပျက်ပါမယ် — ထပ်နှိပ်ပါ";
+      acctMsg("Cloud ထဲက Forest data ပဲ ပျက်ပါမယ် — ဒီဖုန်းထဲက မှတ်တမ်းနဲ့ "+
+        "AI Studio Demo data မထိပါဘူး။");
+      setTimeout(function(){
+        if(!deleteArmed)return;
+        deleteArmed=false;
+        $("deleteCloudBtn").classList.remove("armed");
+        $("deleteCloudBtn").textContent="🗑️ Cloud data ဖျက်ရန်";
+      },6000);
+      return;
+    }
+    deleteArmed=false;acctBusy=true;renderAccount();
+    var uid=encodeURIComponent(sbSession.user.id);
+    sbData("/rest/v1/forest_data?user_id=eq."+uid,{method:"DELETE"})
+    .then(function(){
+      acctBusy=false;syncPending=false;lastSyncedAt=0;
+      syncSuppressed=true;syncMetaSave();
+      $("deleteCloudBtn").classList.remove("armed");
+      $("deleteCloudBtn").textContent="🗑️ Cloud data ဖျက်ရန်";
+      renderAccount("🗑️ Cloud data ဖျက်ပြီးပါပြီ");
+      acctMsg("🗑️ Cloud data ဖျက်ပြီးပါပြီ — ကိုယ်တိုင် Sync ပြန်မနှိပ်မချင်း "+
+        "အလိုအလျောက် ပြန်မတင်ပါဘူး။","ok");
+    }).catch(function(err){
+      acctBusy=false;
+      $("deleteCloudBtn").classList.remove("armed");
+      $("deleteCloudBtn").textContent="🗑️ Cloud data ဖျက်ရန်";
+      renderAccount();
+      acctMsg(mapSbError(err?err.status:0,err?err.body:null),"err");
+    });
+  });
+  window.addEventListener("online",function(){
+    if(sbSession&&syncPending)syncNow("online");
+    else renderAccount();
+  });
+  window.addEventListener("offline",function(){renderAccount();});
+}
+function syncInit(){
+  sbSession=sbLoadSession();
+  syncMetaLoad();
+  wireAccount();
+  renderAccount();
+  if(sbSession)syncNow("start");   /* pull + merge on start, never blocks play */
+}
+/* small internal hook so merge/auth-error logic can be unit-tested */
+window.__forestSync={
+  merge:mergeForestData,
+  mapError:mapSbError,
+  state:function(){
+    return {loggedIn:!!sbSession,
+      email:sbSession?sbSession.user.email:null,
+      pending:syncPending,busy:syncBusy,lastSyncedAt:lastSyncedAt};
+  }
+};
+
+
 /* ================= resize & main loop ================= */
 function onResize(){
   var w=window.innerWidth,h=window.innerHeight;
@@ -4719,7 +6970,28 @@ function initForest(){
   }
   placeCamera(0);
   buildForest();
-  /* reflect restored settings in the UI */
+  refreshUIFromState();
+  renderJournal();
+  discoverReadyAt=performance.now()+2600;
+  setEnv(true);
+  onResize();
+  saveReady=true;                   /* only now may saving begin */
+  saveState();
+  if(typeof syncInit==="function")syncInit();
+  document.getElementById("loading").classList.add("gone");
+  frame();
+  setInterval(function(){
+    if(document.hidden)return; /* background tab: no network, no work */
+    if(state.timeMode==="real")setEnv(false);
+    if(state.weatherMode==="real")fetchWeather();
+  },10*60*1000);
+  setInterval(function(){
+    if(document.hidden)return;
+    if(state.timeMode==="real")setEnv(false);
+  },30*1000);
+}
+function refreshUIFromState(){
+  /* reflect current state in the UI (init + after cloud merge) */
   $("density").value=state.density;
   $("densityVal").textContent=state.density;
   $("seedInput").value=state.seed;
@@ -4740,23 +7012,11 @@ function initForest(){
     weatherStatusText();fetchWeather();
   }else setWeather(state.weather);
   applyQuality(false);
-  renderJournal();
-  discoverReadyAt=performance.now()+2600;
-  setEnv(true);
-  onResize();
-  saveReady=true;                   /* only now may saving begin */
-  saveState();
-  document.getElementById("loading").classList.add("gone");
-  frame();
-  setInterval(function(){
-    if(document.hidden)return; /* background tab: no network, no work */
-    if(state.timeMode==="real")setEnv(false);
-    if(state.weatherMode==="real")fetchWeather();
-  },10*60*1000);
-  setInterval(function(){
-    if(document.hidden)return;
-    if(state.timeMode==="real")setEnv(false);
-  },30*1000);
+  if(lastSongName&&!songURL){
+    $("songName").style.display="block";
+    $("songName").textContent="🎧 မှတ်ထားတဲ့ သီချင်း — "+lastSongName+
+      " (ဖိုင်ကိုယ်တိုင် မသိမ်းထားလို့ ပြန်ရွေးပေးပါ)";
+  }
 }
 setTimeout(function(){$("hint").classList.add("gone");},11000);
 cvs.addEventListener("pointerdown",function(){
@@ -4775,7 +7035,7 @@ function frame(){
   if(contextLost){lastNow=performance.now();return;}
   try{
     var nowMs2=performance.now();var dt=Math.min((nowMs2-lastNow)/1000,0.05);lastNow=nowMs2;
-    elapsed+=dt;
+    elapsed+=dt;playSec+=dt;
     if(dt>0)fpsEMA=lerp(fpsEMA,1/Math.max(dt,0.001),0.05);
     stepPlayer(dt);
     placeCamera(dt);
@@ -4895,6 +7155,26 @@ function frame(){
         ray.visible=rNear&&rayOp>0;
         ray.material.opacity=rayOp*(0.75+0.25*Math.sin(elapsed*0.4+idx*1.7));
       });
+      if(ruinsAnim.birds){
+        /* only now and then, and only as a distant silhouette cue */
+        var birdCycle=elapsed%110;
+        var birdFade=birdCycle<6?birdCycle/6:
+          (birdCycle>44?Math.max(0,1-(birdCycle-44)/6):1);
+        var birdsOn=rDist<470&&state.time!=="night"&&birdFade>0;
+        ruinsAnim.birdGroup.visible=birdsOn;
+        if(birdsOn){
+          ruinsAnim.birdMat.opacity=0.82*birdFade;
+          ruinsAnim.birds.forEach(function(b){
+            var a=b.phase+elapsed*b.speed;
+            b.g.position.set(RUINS.x+Math.cos(a)*b.r,
+              RUINS.y+b.h+Math.sin(elapsed*0.35+b.phase)*1.6,
+              RUINS.z+Math.sin(a)*b.r);
+            b.g.rotation.y=Math.atan2(Math.sin(a),-Math.cos(a));
+            var flap=Math.sin(elapsed*b.flap+b.phase)*0.55;
+            b.lw.rotation.z=flap;b.rw.rotation.z=-flap;
+          });
+        }
+      }
     }
     windUniform.value=elapsed;
     windAmp.value=REDUCED?0:(state.weather==="rain"?1.9:
