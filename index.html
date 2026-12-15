@@ -11,6 +11,13 @@
      these the library never loads and the page false-positives its WebGL
      fallback. No third-party scripts are loaded either way. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src https://api.open-meteo.com https://byhocfzwlbhzmkusnflx.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0d1f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forest">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:,">
 <title>တောအုပ် · Forest</title>
 <style>
@@ -242,6 +249,17 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
     <button class="dangerBtn" id="deleteCloudBtn">🗑️ Cloud data ဖျက်ရန်</button>
   </div>
   <p id="acctMsg" role="status"></p>
+
+  <div id="installBox">
+    <h3>📱 App အဖြစ် ထည့်ရန်</h3>
+    <p>ဖုန်း home screen မှာ app icon အနေနဲ့ ထည့်ထားရင် full screen ဖွင့်လို့ရပြီး
+    internet မရှိလည်း တောထဲ လမ်းလျှောက်လို့ရပါမယ်။</p>
+    <button class="bigBtn" id="installBtn">📲 App ထည့်ရန် (Install)</button>
+    <p id="installMsg" role="status"></p>
+    <p id="installHelp" hidden>Chrome မှာ ⋮ menu ကိုနှိပ်ပြီး
+    <b>“Add to Home screen”</b> ဒါမှမဟုတ် <b>“Install app”</b> ကို ရွေးပါ။
+    တခြား browser တွေမှာလည်း menu ထဲက “Add to Home screen” နဲ့ ထည့်လို့ရပါတယ်။</p>
+  </div>
 
   <h3>ကြည့်ရှုနည်း</h3>
   <div class="seg" id="modeSeg">
@@ -7376,6 +7394,52 @@ function frame(){
     document.head.appendChild(sc);
   }
   start();
+})();
+</script>
+<script>
+/* PWA: service worker (GitHub Pages copy) + install prompt.
+   Guarded https-only with a silent catch so the Muse Space preview,
+   where sw.js/manifest are absent, is completely unaffected. */
+(function(){
+  "use strict";
+  if(location.protocol==="https:"&&"serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      try{navigator.serviceWorker.register("sw.js").catch(function(){});}
+      catch(e){}
+    });
+  }
+  var box=document.getElementById("installBox");
+  var btn=document.getElementById("installBtn");
+  var msg=document.getElementById("installMsg");
+  var help=document.getElementById("installHelp");
+  if(!box||!btn)return;
+  var standalone=(window.matchMedia&&
+      window.matchMedia("(display-mode: standalone)").matches)||
+    window.navigator.standalone===true;
+  if(standalone){box.hidden=true;return;}
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    deferred=e;
+    if(help)help.hidden=true;
+  });
+  window.addEventListener("appinstalled",function(){
+    deferred=null;
+    box.hidden=true;
+  });
+  btn.addEventListener("click",function(){
+    if(!deferred){
+      if(help)help.hidden=false;
+      if(msg)msg.textContent="Install ခလုတ် တိုက်ရိုက် မပေါ်သေးရင် အောက်ကနည်းနဲ့ ထည့်ပါနော်။";
+      return;
+    }
+    var p=deferred;deferred=null;
+    p.prompt();
+    if(p.userChoice)p.userChoice.then(function(r){
+      if(r&&r.outcome==="accepted"){box.hidden=true;}
+      else if(msg)msg.textContent="နောက်မှ ထည့်ချင်ရင် ဒီခလုတ်ကို ပြန်နှိပ်လို့ရပါတယ်။";
+    }).catch(function(){});
+  });
 })();
 </script>
 </body>
