@@ -127,7 +127,10 @@
     border-top:8px solid #ffd54f;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   #compassDot{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
     transform:translate(-50%,-50%);background:rgba(255,255,255,.85)}
-  #toast{position:fixed;left:50%;transform:translate(-50%,14px);z-index:40;
+  /* z-index 25: above HUD/buttons/compass (19-21) but under the settings
+     sheet (#panel, 30) so a toast never covers the open sheet; feedback
+     triggered from inside the sheet uses an inline line instead */
+  #toast{position:fixed;left:50%;transform:translate(-50%,14px);z-index:25;
     top:calc(env(safe-area-inset-top,0px) + 76px);max-width:min(92vw,480px);
     padding:11px 18px;border-radius:16px;text-align:center;font-size:14.5px;font-weight:700;
     line-height:1.55;color:#fff;background:rgba(27,77,38,.88);backdrop-filter:blur(10px);
@@ -143,6 +146,19 @@
   .jItem .ic{font-size:17px;width:24px;text-align:center;flex:0 0 auto}
   .jItem .st{margin-left:auto;font-size:12px;opacity:.85;flex:0 0 auto}
   .jItem.miss{opacity:.55}
+  #photoMsg{color:#c5e1a5}
+  #seedMsg{color:#ffccbc}
+  #photoMsg:empty,#seedMsg:empty{display:none}
+  @media (max-width:700px) and (orientation:portrait){
+    /* phone portrait: the five 44px top buttons take 252px of the top row,
+       so HUD and compass drop to a second row instead of the compass
+       hiding behind the buttons and the HUD squeezing to a sliver */
+    #hud{top:calc(env(safe-area-inset-top,0px) + 62px);
+      max-width:calc(100vw - 84px)}
+    #compass{top:calc(env(safe-area-inset-top,0px) + 62px);
+      left:auto;right:10px;transform:none}
+    #toast{top:calc(env(safe-area-inset-top,0px) + 148px)}
+  }
   @media (min-width:900px){
     #hud .t{font-size:20px}
     #joyBase{width:104px;height:104px;opacity:.85}
@@ -236,6 +252,7 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
     <button class="switch" id="spinSw" role="switch" aria-checked="false" aria-label="အလိုအလျောက် လှည့်ကြည့်"></button></div>
   <button class="ghostBtn" id="resetBtn">🚪 ဝင်ပေါက်သို့ ပြန်သွားရန်</button>
   <button class="ghostBtn" id="photoBtn2">📷 မြင်ကွင်း ဓာတ်ပုံရိုက်ရန်</button>
+  <p id="photoMsg" role="status"></p>
   <p>📷 ဓာတ်ပုံမှာ တောမြင်ကွင်းပဲ ပါပါမယ် — ခလုတ်တွေ၊ သံလိုက်အိမ်မြှောင်နဲ့ စာသားတွေ မပါပါဘူး။</p>
 
   <h3>📖 စူးစမ်းမှတ်တမ်း</h3>
@@ -276,6 +293,7 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
     <input type="number" id="seedInput" value="20261213" min="-2147483648" max="2147483647" step="1" inputmode="numeric" aria-label="မျိုးစေ့ (seed) ကိန်းပြည့်"></div>
   <button class="bigBtn" id="regenBtn">🌱 တောအသစ် ဖန်တီးရန်</button>
   <button class="ghostBtn" id="sameSeedBtn">ဒီမျိုးစေ့နဲ့ပဲ ပြန်ဖန်တီးရန်</button>
+  <p id="seedMsg" role="status"></p>
   <p>တောက <b>1 km × 1 km</b> ကျယ်ပါတယ် — ဝင်ပေါက်၊ တောလမ်း၊ ချောင်းနဲ့ ကန်လေး၊ ရေတံခွန်၊ ဝါးရုံ/နွယ်ပင်ဇုန်၊ အကောင်လေးတွေရဲ့ မြက်ခင်းတွေနဲ့ တောနက်ထဲက မြို့ပျက်အထိ လမ်းတွေနဲ့ ဆက်ထားပါတယ်။ အနီးကပင်တွေကိုသာ အသေးစိတ်တင်ပြီး အဝေးကပင်တွေက impostor ဖြစ်လို့ ဖုန်းမှာ ချောမွေ့ပါတယ်။ သစ်ပင်အမျိုးအစား ၈ မျိုး — ကျွန်း၊ ပိတောက်၊ ညောင်၊ ထင်းရှူး၊ ဝါး၊ စိန်ပန်း၊ သစ်ဖြူနဲ့ အရိပ်ရပင်ကြီးတွေ မျိုးစေ့အလိုက် ပုံစံပြောင်းပြီး ပေါက်ပါတယ်။ အနီးကပင်တွေမှာ အကိုင်းအခက် အဆင့်ဆင့်ဖြာတာ၊ အခေါက်အစင်း၊ အမြစ်တွေ၊ အရွက်အလွှာတွေ၊ ပန်း/အသီး/နွယ်ပင်တွေအထိ အသေးစိတ်ပါပြီး လေတိုက်ရင် အရွက်လေးတွေ လှုပ်ပါတယ်။ အဝေးကပင်တွေကတော့ ပုံရိပ်ပြား (impostor) အဖြစ် အလိုအလျောက် ပြောင်းသွားလို့ ဖုန်းမှာ ချောမွေ့ပါတယ်။</p>
 
   <p>💧 ချောင်းအထက်ပိုင်းမှာ ကျောက်ဆောင်ကနေ စီးကျတဲ့ <b>ရေတံခွန်</b>လေး ရှိပါတယ် — မြူခိုးတွေ၊ ရေမြှုပ်တွေနဲ့ ကြည့်စင်လေးပါ ပါတယ်။ တောလမ်းနဲ့ ချောင်းအတိုင်း လျှောက်သွားရင် ရောက်ပါမယ်။ အသံဖွင့်ထားရင် ရေတံခွန်နား ကပ်သွားလေလေ ရေသံ ပိုကျယ်လာလေလေပါ။</p>
@@ -6090,8 +6108,20 @@ function nearestOf(list){
     if(d<bd){bd=d;best=[a.x,a.z];}});
   return best;
 }
-var toastTimer=null;
-function showToast(html,ms){
+var toastTimer=null,panelMsgTimer=null;
+function showToast(html,ms,panelMsgId){
+  /* the toast layer sits under the settings sheet, so feedback triggered
+     from inside the sheet is shown on an inline line there instead */
+  if(panelMsgId&&typeof panelOpen==="function"&&panelOpen()){
+    var pm=document.getElementById(panelMsgId);
+    if(pm){
+      var tmp=document.createElement("div");tmp.innerHTML=html;
+      pm.textContent=tmp.textContent;
+      if(panelMsgTimer)clearTimeout(panelMsgTimer);
+      panelMsgTimer=setTimeout(function(){pm.textContent="";},ms||5200);
+      return;
+    }
+  }
   var el=document.getElementById("toast");
   el.innerHTML=html;el.classList.add("show");
   if(toastTimer)clearTimeout(toastTimer);
@@ -6158,14 +6188,14 @@ function takePhoto(){
        drawing buffer is valid without preserveDrawingBuffer's perf cost */
     renderer.render(scene,camera);
     renderer.domElement.toBlob(function(blob){
-      if(!blob){showToast("📷 ဓာတ်ပုံ မရလိုက်ပါဘူး — ထပ်စမ်းကြည့်ပါနော်");return;}
+      if(!blob){showToast("📷 ဓာတ်ပုံ မရလိုက်ပါဘူး — ထပ်စမ်းကြည့်ပါနော်",null,"photoMsg");return;}
       var name="forest-"+new Date().toISOString().slice(0,19)
         .replace(/[:T]/g,"-")+".png";
       var file=null;
       try{file=new File([blob],name,{type:"image/png"});}catch(e){}
       if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
         navigator.share({files:[file],title:"တောအုပ် · Forest"})
-          .then(function(){showToast("📷 ဓာတ်ပုံ မျှဝေပြီးပါပြီ");})
+          .then(function(){showToast("📷 ဓာတ်ပုံ မျှဝေပြီးပါပြီ",null,"photoMsg");})
           .catch(function(){/* user cancelled the share sheet */});
         return;
       }
@@ -6173,10 +6203,10 @@ function takePhoto(){
       a.href=URL.createObjectURL(blob);a.download=name;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-      showToast("📷 ဓာတ်ပုံ သိမ်းပြီးပါပြီ<span class=\"sub\">"+name+"</span>");
+      showToast("📷 ဓာတ်ပုံ သိမ်းပြီးပါပြီ<span class=\"sub\">"+name+"</span>",null,"photoMsg");
     },"image/png");
   }catch(e){
-    showToast("📷 ဓာတ်ပုံ မရလိုက်ပါဘူး — ထပ်စမ်းကြည့်ပါနော်");
+    showToast("📷 ဓာတ်ပုံ မရလိုက်ပါဘူး — ထပ်စမ်းကြည့်ပါနော်",null,"photoMsg");
   }
 }
 /* proximity animal voices, all synthesized on-device */
@@ -6414,7 +6444,7 @@ $("sameSeedBtn").addEventListener("click",function(){
   var v=parseSeed($("seedInput").value);
   if(v===null){
     $("seedInput").value=state.seed;
-    showToast("🌱 မျိုးစေ့က ကိန်းပြည့်ပဲ ဖြစ်ရပါမယ် — ဥပမာ 20261213");
+    showToast("🌱 မျိုးစေ့က ကိန်းပြည့်ပဲ ဖြစ်ရပါမယ် — ဥပမာ 20261213",null,"seedMsg");
     return;
   }
   state.seed=v;buildForest();saveState();
