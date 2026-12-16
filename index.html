@@ -153,6 +153,25 @@
   .jItem .ic{font-size:17px;width:24px;text-align:center;flex:0 0 auto}
   .jItem .st{margin-left:auto;font-size:12px;opacity:.85;flex:0 0 auto}
   .jItem.miss{opacity:.55}
+  #keyBar{position:fixed;left:12px;z-index:20;display:flex;gap:5px;
+    top:calc(env(safe-area-inset-top,0px) + 76px);pointer-events:none}
+  #keyBar .kSlot{width:34px;height:34px;border-radius:11px;display:flex;
+    align-items:center;justify-content:center;font-size:17px;
+    background:rgba(10,26,16,.55);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.18);opacity:.38;filter:grayscale(1)}
+  #keyBar .kSlot.got{opacity:1;filter:none;border-color:rgba(255,213,79,.75);
+    box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  body.uiHidden #keyBar,body.uiHidden #interactBtn{opacity:0;pointer-events:none}
+  #interactBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:24;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 118px);
+    min-height:50px;padding:10px 22px;border-radius:16px;border:1px solid rgba(255,213,79,.8);
+    background:rgba(46,80,34,.92);color:#fff;font-size:15px;font-weight:700;
+    box-shadow:0 8px 26px rgba(0,0,0,.5);display:none;max-width:92vw}
+  #interactBtn.show{display:block}
+  #interactBtn.locked{background:rgba(60,44,26,.92);border-color:rgba(255,183,77,.7)}
+  .clueItem{padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.07);
+    font-size:13.5px;line-height:1.6}
+  .clueItem .hint{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
   #photoMsg{color:#c5e1a5}
   #seedMsg{color:#ffccbc}
   #photoMsg:empty,#seedMsg:empty{display:none}
@@ -165,6 +184,7 @@
     #compass{top:calc(env(safe-area-inset-top,0px) + 62px);
       left:auto;right:10px;transform:none}
     #toast{top:calc(env(safe-area-inset-top,0px) + 148px)}
+    #keyBar{top:calc(env(safe-area-inset-top,0px) + 132px)}
   }
   @media (min-width:900px){
     #hud .t{font-size:20px}
@@ -189,6 +209,8 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
   <span style="transform:translate(-50%,-50%) rotate(270deg) translateY(-19px) rotate(-270deg)">W</span>
 </div><div id="compassNeedle"></div><div id="compassDot"></div></div>
 <div id="toast" role="status"></div>
+<div id="keyBar" aria-label="ရရှိထားသော သော့များ"></div>
+<button id="interactBtn" aria-label="အပြန်အလှန် လုပ်ဆောင်ရန်"></button>
 
 <div id="hud" class="chip">
   <div class="t">🌳 တောအုပ်</div>
@@ -278,6 +300,10 @@ Browser အသစ်နဲ့ ပြန်ဖွင့်ကြည့်ပါ�
   <p id="journalCount">—</p>
   <div id="journalList"></div>
   <p id="walkStats"></p>
+  <h3>🗝️ သော့ရှာပဟေဠိ</h3>
+  <p id="huntCount">—</p>
+  <div id="huntList"></div>
+  <p>မြို့ပျက်ရဲ့ တံခါးတွေက သော့ခတ်ထားပါတယ်။ သော့ ၅ ချောင်းကို တောအနှံ့ — သစ်ပင်ပေါ်၊ ရေအောက်၊ ကျောက်ဝိုင်း၊ အသိုက်၊ မြို့ပျက်ထဲမှာ ဖွက်ထားပါတယ်။ မြေပုံအမှတ်အသား မရှိပါဘူး — ပဟေဠိစာနဲ့ အနီးရောက်ရင် ကြားရတဲ့ ခေါင်းလောင်းသံလေးကိုပဲ အားကိုးပါ။ ကြာကြာရှာမတွေ့ရင် သဲလွန်စက တဖြည်းဖြည်း ပိုရှင်းလာပါမယ်။</p>
   <p>နေရာတွေနဲ့ တောကောင်တွေကို ကိုယ်တိုင်လမ်းလျှောက်/ပျံဝဲပြီး ရှာတွေ့မှ မှတ်တမ်းမှာ ပွင့်လာပါမယ် — မြေပုံအမှတ်အသား မပြထားပါဘူး။ လမ်းသွားရင် မြွေ၊ ကျား၊ မျောက်၊ ယုန်၊ ငှက်အပါအဝင် တောကောင်အမျိုးမျိုး တစ်ကောင်စ နှစ်ကောင်စ ကျိုးကြားကျိုးကြား ပေါ်လာပါမယ်။ ရေစပ်မှာ ဖား၊ လိပ်၊ ဖျံတို့ ပိုတွေ့ရပြီး ညဘက်မှာ ဇီးကွက်နဲ့ လင်းနို့တွေ ထွက်လာပါမယ်။</p>
   <p>ထွက်သွားပြီး ပြန်ဖွင့်ရင် နောက်ဆုံးရောက်တဲ့နေရာကနေပဲ ပြန်ပြပါမယ် — အစပြန်မပို့ပါဘူး။ ဝင်ပေါက်ပြန်သွားချင်ရင်သာ ဒီခလုတ်ကို နှိပ်ပါ။</p>
 
@@ -750,12 +776,84 @@ var stoneTex=makeTex(256,256,function(g){
     for(var k=0;k<4;k++){cx2+=(r()-0.5)*36;cy2+=r()*26;g.lineTo(cx2,cy2);}
     g.stroke();
   }
+  /* carved relief: lotus-petal band + glyph row + arch niches */
+  for(var px2=0;px2<8;px2++){
+    g.strokeStyle="rgba(104,88,62,0.55)";g.lineWidth=2.2;
+    g.beginPath();g.moveTo(px2*32+4,246);
+    g.quadraticCurveTo(px2*32+16,222,px2*32+28,246);g.stroke();
+    g.beginPath();g.moveTo(px2*32+10,246);
+    g.quadraticCurveTo(px2*32+16,232,px2*32+22,246);g.stroke();
+  }
+  for(var gx=0;gx<16;gx++){
+    g.strokeStyle="rgba(96,80,56,0.5)";g.lineWidth=1.8;
+    var ggx=gx*16+3;
+    g.strokeRect(ggx,6,10,12);
+    g.beginPath();g.moveTo(ggx+2,15);g.lineTo(ggx+8,9);g.stroke();
+  }
   for(var m=0;m<60;m++){ /* moss */
     g.fillStyle="rgba(92,132,70,"+(0.14+r()*0.3)+")";
     g.beginPath();g.ellipse(r()*256,r()*256,5+r()*18,3+r()*9,r()*3,0,7);g.fill();
   }
 });
 stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;
+/* relief panel: arched niche with a standing guardian figure, lotus base,
+   flame finials and weathered cracks — drawn, not a photo */
+var carvedTex=makeTex(256,384,function(g){
+  g.fillStyle="#b7a37f";g.fillRect(0,0,256,384);
+  var r=mulberry32(131);
+  for(var i=0;i<900;i++){g.fillStyle="rgba("+(120+r()*70|0)+","+(100+r()*55|0)+","+
+    (70+r()*40|0)+","+(0.08+r()*0.16)+")";
+    g.fillRect(r()*256,r()*384,2+r()*7,2+r()*5);}
+  g.strokeStyle="rgba(84,68,46,0.85)";g.lineWidth=7;g.strokeRect(10,10,236,364);
+  g.lineWidth=3;g.strokeRect(26,26,204,332);
+  /* pointed arch niche */
+  g.strokeStyle="rgba(92,74,50,0.9)";g.lineWidth=6;
+  g.beginPath();g.moveTo(52,340);g.lineTo(52,150);
+  g.quadraticCurveTo(52,74,128,34);g.quadraticCurveTo(204,74,204,150);
+  g.lineTo(204,340);g.stroke();
+  g.lineWidth=2.6;
+  g.beginPath();g.moveTo(68,340);g.lineTo(68,154);
+  g.quadraticCurveTo(68,90,128,54);g.quadraticCurveTo(188,90,188,154);
+  g.lineTo(188,340);g.stroke();
+  /* flame finials along the arch */
+  g.fillStyle="rgba(104,86,58,0.85)";
+  for(var f=0;f<9;f++){var fa=Math.PI*(0.08+f*0.105);
+    var fx=128+Math.cos(fa)*88,fy=150-Math.sin(fa)*104;
+    g.beginPath();g.moveTo(fx-6,fy+8);g.quadraticCurveTo(fx,fy-16,fx+6,fy+8);
+    g.closePath();g.fill();}
+  /* guardian figure silhouette with tall crown */
+  g.fillStyle="rgba(122,102,72,0.95)";
+  g.beginPath();g.moveTo(128,84);g.lineTo(142,132);g.lineTo(114,132);
+  g.closePath();g.fill();                                  /* crown */
+  g.beginPath();g.arc(128,146,17,0,7);g.fill();            /* head */
+  g.beginPath();g.moveTo(104,168);g.quadraticCurveTo(128,156,152,168);
+  g.lineTo(146,252);g.lineTo(110,252);g.closePath();g.fill(); /* torso+skirt */
+  g.lineWidth=11;g.strokeStyle="rgba(122,102,72,0.95)";g.lineCap="round";
+  g.beginPath();g.moveTo(108,176);g.quadraticCurveTo(88,214,96,246);g.stroke();
+  g.beginPath();g.moveTo(148,176);g.quadraticCurveTo(168,214,160,246);g.stroke();
+  g.lineWidth=13;
+  g.beginPath();g.moveTo(118,252);g.lineTo(116,318);g.stroke();
+  g.beginPath();g.moveTo(138,252);g.lineTo(140,318);g.stroke();
+  /* jewellery + sash lines */
+  g.strokeStyle="rgba(70,56,38,0.75)";g.lineWidth=3;
+  g.beginPath();g.arc(128,182,20,0.3,2.85);g.stroke();
+  g.beginPath();g.moveTo(108,206);g.lineTo(148,238);g.stroke();
+  g.beginPath();g.moveTo(112,250);g.lineTo(144,250);g.stroke();
+  /* lotus pedestal */
+  for(var lp=0;lp<7;lp++){var lx=76+lp*17.5;
+    g.beginPath();g.moveTo(lx,352);g.quadraticCurveTo(lx+8,326,lx+17,352);
+    g.stroke();}
+  g.beginPath();g.moveTo(64,354);g.lineTo(192,354);g.stroke();
+  /* cracks + moss wash */
+  for(var c=0;c<14;c++){g.strokeStyle="rgba(76,62,44,"+(0.3+r()*0.4)+")";
+    g.lineWidth=1.5;var cx3=r()*256,cy3=r()*200;
+    g.beginPath();g.moveTo(cx3,cy3);
+    for(var k=0;k<4;k++){cx3+=(r()-0.5)*34;cy3+=r()*42;g.lineTo(cx3,cy3);}
+    g.stroke();}
+  for(var m2=0;m2<46;m2++){g.fillStyle="rgba(88,128,66,"+(0.1+r()*0.26)+")";
+    g.beginPath();g.ellipse(r()*256,240+r()*144,6+r()*20,3+r()*9,r()*3,0,7);g.fill();}
+});
+carvedTex.wrapS=carvedTex.wrapT=THREE.ClampToEdgeWrapping;
 var ruinsSignTex=makeTex(320,88,function(g){
   g.fillStyle="#8a6844";g.fillRect(0,0,320,88);
   var r=mulberry32(83);
@@ -906,13 +1004,135 @@ var SHARED_GEO=[GEO.trunk,GEO.branch,GEO.blob,GEO.cone,GEO.flower,GEO.vine,
 var SHARED_MAT=Object.keys(MAT).map(function(k){return MAT[k];});
 var SHARED_TEX=[impostorBroadTex,impostorPineTex,barkTex,leafCardTex,needleTex,
   needleWrapTex,bambooLeafTex,fernTex,litterTex,grassTex,pathTex,waterTex,
-  fallsTex,foamTex,signTex,stoneTex,ruinsSignTex,entranceSignTex,elephantTex,
+  fallsTex,foamTex,signTex,stoneTex,carvedTex,ruinsSignTex,entranceSignTex,elephantTex,
   softDiscTex];
 
 var worldGroup=null, trees=[], treeMeshes=null, scatterMeshes=[];
 var groundMat=null,puddleMesh=null;
 var FALLS={x:0,z:-56,y:0,viewX:0,viewZ:0},fallsAnim=null;
 var RUINS={x:-305,z:-295,y:0,gateX:0,gateZ:0,viewX:0,viewZ:0},ruinsAnim=null;
+/* axis-aligned solids + walkable floors inside the ruined city, rebuilt
+   with the world; y-ranges let stairs/platform/crypt share one footprint */
+var RUIN_SOLIDS=[];
+function ruinSolid(x0,x1,z0,z1,y0,y1){RUIN_SOLIDS.push({x0:x0,x1:x1,z0:z0,z1:z1,y0:y0,y1:y1});}
+function collideRuins(pos,floorY){
+  if(Math.abs(pos.x-RUINS.x)>34||Math.abs(pos.z-RUINS.z)>34)return;
+  var r=0.38;
+  for(var i=0;i<RUIN_SOLIDS.length;i++){
+    var b=RUIN_SOLIDS[i];
+    if(b.door&&hunt.doors[b.door])continue;
+    if(b.inner){
+      var iv=b.inner.axis==="z"?pos.z:pos.x;
+      if(b.inner.less?iv<b.inner.val:iv>b.inner.val)continue;
+    }
+    if(floorY>b.y1-0.45||floorY+1.65<b.y0)continue;
+    if(pos.x>b.x0-r&&pos.x<b.x1+r&&pos.z>b.z0-r&&pos.z<b.z1+r){
+      var dl=pos.x-(b.x0-r),dr=(b.x1+r)-pos.x,dn=pos.z-(b.z0-r),ds=(b.z1+r)-pos.z;
+      var m=Math.min(dl,dr,dn,ds);
+      if(m===dl)pos.x=b.x0-r;else if(m===dr)pos.x=b.x1+r;
+      else if(m===dn)pos.z=b.z0-r;else pos.z=b.z1+r;
+    }
+  }
+}
+/* walkable height at (x,z) given the height the player is coming from,
+   so the crypt under the platform and the shrine terrace above it can
+   occupy the same ground plan */
+function ruinFloorY(x,z,curY){
+  var cx=RUINS.x,cz=RUINS.z,cy=RUINS.y,dx=x-cx,dz=z-cz;
+  if(Math.abs(dx)>30||Math.abs(dz)>30)return groundH(x,z);
+  var platY=cy+3.35;
+  /* south stair up to the terrace */
+  if(dx>1.55&&dx<5.45&&dz>8.2&&dz<13.6&&curY>cy+0.1)
+    return cy+0.22+clamp((13.6-dz)/5.2,0,1)*(platY-cy-0.22);
+  /* terrace + shrine floor */
+  if(Math.abs(dx)<7.3&&Math.abs(dz)<7.3&&curY>cy+2.0)return platY;
+  /* crypt hall under the platform + its doorway threshold */
+  if(Math.abs(dx)<7.45&&Math.abs(dz)<7.45&&curY<cy+2.0)return cy+0.28;
+  if(dx>-4.7&&dx<-2.3&&dz>=7.45&&dz<9.6&&curY<cy+2.0)
+    return cy+0.28-(dz-7.45)*0.1;
+  /* east / west gallery chambers */
+  if(Math.abs(Math.abs(dx)-17.5)<3.1&&Math.abs(dz)<4.1)return cy+0.24;
+  return Math.max(groundH(x,z),cy+0.06);
+}
+/* ================= key hunt: 5 hidden keys, 4 locked doors ============
+   No map markers: riddles in the journal, a glint and a soft chime when
+   close. Progress persists locally and syncs (union merge). */
+var KEY_DEFS=[
+  {id:"bronze",name:"ကြေးဝါသော့",color:0xb07a3f,css:"#d99a55",door:"gate",
+   doorName:"မြို့ပျက် အပြင်တံခါးကြီး",
+   clue:"“သစ်ကြီးပင်ရဲ့ လက်မောင်းပေါ်မှာ ကြေးဝါရောင် အိပ်ပျော်နေတယ်။”",
+   hint2:"မြက်ခင်းနဲ့ ကန်လေးရဲ့ အနောက်မြောက်ဘက်က သစ်ကြီးပင်ကို ရှာပါ — အကိုင်းပေါ်က သစ်သားစင်လေးမှာ ရှိပါတယ်။",
+   hint3:"ကန်လေးကနေ အနောက်မြောက်ဘက် မီတာ ၁၀၀ ကျော်လောက် လျှောက်သွားရင် စင်ပါတဲ့ သစ်ကြီးပင်ကို တွေ့ပါမယ်။ သော့က စင်အောက်မှာ ချိတ်ဆွဲထားပါတယ်။"},
+  {id:"silver",name:"ငွေသော့",color:0xc8ccd4,css:"#e8ecf2",door:"shrine",
+   doorName:"ဘုရားကျောင်း အတွင်းတံခါး",
+   clue:"“ရေအောက်က သေတ္တာထဲမှာ ငွေရောင် လင်းလက်နေတယ်။”",
+   hint2:"မြက်ခင်းထဲက ကန်လေးရဲ့ ရေအောက်မှာ သေတ္တာဟောင်းတစ်လုံး နစ်နေပါတယ်။",
+   hint3:"ကန်လေး အနောက်ဘက် ကမ်းစပ်နားမှာ ရေအောက်သေတ္တာကို ရှာပါ — သော့က သေတ္တာအဖုံးပေါ်မှာ တင်ထားပါတယ်။"},
+  {id:"gold",name:"ရွှေသော့",color:0xd8b45a,css:"#ffd54f",door:"crypt",
+   doorName:"မြေအောက်ခန်း တံခါး",
+   clue:"“ကျောက်တိုင်ဝိုင်းရဲ့ အလယ်မှာ ရွှေရောင် စောင့်နေတယ်။”",
+   hint2:"တောအရှေ့ဘက်မှာ ရှေးကျောက်တိုင်ဝိုင်းတစ်ခု ရှိပါတယ် — အလယ်က ပလ္လင်ပေါ်မှာ ရှာပါ။",
+   hint3:"ချောင်းကို ကူးပြီး အရှေ့ဘက် ဆက်လျှောက်ပါ။ ကျောက်တိုင်ဝိုင်းရဲ့ အလယ်ပလ္လင်ပေါ်မှာ ရွှေသော့ ရှိပါတယ်။"},
+  {id:"jade",name:"ကျောက်စိမ်းသော့",color:0x2e9e6b,css:"#4ade80",door:"cage",
+   doorName:"ရတနာလှောင်အိမ်",
+   clue:"“ရေတံခွန်နားက အသိုက်ထဲမှာ ကျောက်စိမ်းရောင် ဥတစ်လုံး ပိုနေတယ်။”",
+   hint2:"ရေတံခွန်ရဲ့ အနောက်ဘက် ကျောက်ဆောင်ပေါ်က ငှက်သိုက်ကြီးထဲမှာ ရှာပါ။",
+   hint3:"ရေတံခွန်နား ကျောက်တုံးပုံပေါ်က အသိုက်ထဲမှာ ဥတွေကြား ကျောက်စိမ်းသော့ ရောနေပါတယ်။"},
+  {id:"ruby",name:"ပတ္တမြားသော့",color:0xd23b4e,css:"#fb7185",door:"treasure",
+   doorName:"ရတနာသေတ္တာကြီး",
+   clue:"“ခေါင်းမရှိတဲ့ ရုပ်တုရဲ့ လက်ထဲမှာ ပတ္တမြားရောင် ကိုင်ထားတယ်။”",
+   hint2:"မြို့ပျက်ထဲက အနောက်ဘက် အခန်းဆောင်ထဲက ရုပ်တုကို ရှာပါ။",
+   hint3:"မြို့ပျက် အနောက်ဘက် gallery အခန်းထဲက ခေါင်းပျက်ရုပ်တုရဲ့ လက်နားမှာ ပတ္တမြားသော့ ရှိပါတယ်။"}
+];
+var DOOR_DEFS={
+  gate:{key:"bronze",name:"မြို့ပျက် အပြင်တံခါးကြီး"},
+  shrine:{key:"silver",name:"ဘုရားကျောင်း အတွင်းတံခါး"},
+  crypt:{key:"gold",name:"မြေအောက်ခန်း တံခါး"},
+  cage:{key:"jade",name:"ရတနာလှောင်အိမ်"},
+  treasure:{key:"ruby",name:"ရတနာသေတ္တာကြီး"}
+};
+var hunt={keys:{},doors:{},mark:0};
+var INTERACTS=[],KEY_ANIM=[];
+function keyDef(id){for(var i=0;i<KEY_DEFS.length;i++)
+  if(KEY_DEFS[i].id===id)return KEY_DEFS[i];return null;}
+function makeKeyMesh(def){
+  var grp=new THREE.Group();
+  var mat=new THREE.MeshStandardMaterial({color:def.color,metalness:0.85,
+    roughness:0.28,emissive:def.color,emissiveIntensity:0.18});
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.045,9,20),mat);
+  ring.position.y=0.34;grp.add(ring);
+  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.62,9),mat);
+  shaft.position.y=-0.05;grp.add(shaft);
+  var collar=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.1,9),mat);
+  collar.position.y=0.14;grp.add(collar);
+  [[-0.28,0.16],[-0.42,0.12]].forEach(function(t){
+    var tooth=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.07,0.06),mat);
+    tooth.position.set(0.11,t[0],0);tooth.scale.x=t[1]/0.16;grp.add(tooth);
+  });
+  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.1),
+    new THREE.MeshStandardMaterial({color:def.color,roughness:0.12,
+      emissive:def.color,emissiveIntensity:0.85}));
+  gem.position.y=0.34;grp.add(gem);
+  var glint=new THREE.Sprite(new THREE.SpriteMaterial({map:softDiscTex,
+    color:def.color,transparent:true,opacity:0.55,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+  glint.scale.set(1.5,1.5,1);grp.add(glint);
+  grp.traverse(function(o){o.castShadow=false;});
+  grp.userData.glint=glint;
+  return grp;
+}
+function registerKeySite(id,x,y,z,parent){
+  var def=keyDef(id);if(!def)return;
+  var mesh=makeKeyMesh(def);
+  mesh.position.set(x,y,z);
+  mesh.visible=!hunt.keys[id];
+  (parent||worldGroup).add(mesh);
+  KEY_ANIM.push({id:id,mesh:mesh,x:x,y:y,z:z,phase:Math.random()*6.28});
+  INTERACTS.push({kind:"key",id:id,x:x,y:y,z:z,r:3.6});
+}
+function registerDoorInteract(id,x,y,z,r){
+  INTERACTS.push({kind:"door",id:id,x:x,y:y,z:z,r:r||3.4});
+}
 var monkeyAnchors=[];
 var lodNear=0,lodHero=0,lodFar=0,lodRadius=54,heroRadius=25;
 var lastLodPos=new THREE.Vector3(1e9,0,0),lastLodTime=0;
@@ -1495,7 +1715,8 @@ function buildForest(){
   var rng=mulberry32(state.seed);
   pathPhase=rng()*6.28;
   FALLS.z=-56;FALLS.x=streamX(FALLS.z);FALLS.y=groundH(FALLS.x,FALLS.z);
-  fallsAnim=null;ruinsAnim=null;monkeyAnchors=[];
+  fallsAnim=null;ruinsAnim=null;monkeyAnchors=[];RUIN_SOLIDS=[];
+  INTERACTS=[];KEY_ANIM=[];
 
   /* ground with vertex-colour mottling */
   var groundSeg=state.quality==="high"?128:
@@ -1891,13 +2112,19 @@ function buildForest(){
         var f=i/steps,x=lerp(x0,x1,f),z=lerp(z0,z1,f);
         if(gapAt!==undefined&&Math.abs(f-gapAt)<0.09)continue;
         var h=1+Math.floor(Math.pow(rng(),1.6)*4);
-        if(rng()<0.12)h=0;                       /* collapsed stretch */
+        if(rng()<0.12){h=0;                      /* collapsed: rubble-choked */
+          for(var rbi3=0;rbi3<3;rbi3++)
+            block(x+(rng()-0.5)*0.9,cy+0.34+rbi3*0.3,z+(rng()-0.5)*0.9,
+              1.15-rbi3*0.22,0.62,1.0,rng()*3,tint(),rng()*0.5,rng()*0.5);
+          ruinSolid(x-0.9,x+0.9,z-0.9,z+0.9,cy,cy+1.25);
+        }
         var ry=Math.atan2(x1-x0,z1-z0)+Math.PI/2;
         for(var row=0;row<h;row++){
           block(x+(rng()-0.5)*0.14,cy+0.45+row*0.92,z+(rng()-0.5)*0.14,
             1.6,0.92,1.05,ry,tint(),0,(rng()-0.5)*0.05);
         }
         if(h>0&&rng()<0.3)block(x,cy+0.45+h*0.92,z,1.2,0.5,0.9,ry,tint());
+        if(h>=2)ruinSolid(x-0.85,x+0.85,z-0.85,z+0.85,cy,cy+h*0.92);
       }
     }
     wallRun(cx-W,cz-D,cx+W,cz-D);
@@ -1911,16 +2138,55 @@ function buildForest(){
       block(cx+px+(rng()-0.5)*0.3,cy+0.1,cz+pz+(rng()-0.5)*0.3,
         2.4,0.22,2.4,(rng()-0.5)*0.08,tint(),(rng()-0.5)*0.04,(rng()-0.5)*0.04);
     }
-    /* central stepped platform */
-    for(var tier=0;tier<3;tier++){
-      var s=17-tier*3.4;
-      block(cx,cy+0.5+tier*0.95,cz,s,1.0,s,0,tint());
-    }
+    /* central stepped platform, hollow: the crypt hall lives inside it,
+       entered through a doorway in the south face (west of the stair) */
     var platY=cy+3.35;
-    /* stairs up the south face */
-    for(var st=0;st<6;st++){
-      block(cx+3.5,cy+0.35+st*0.52,cz+10.6-st*0.85,3.4,0.55,0.95,0,tint());
+    (function platformShell(){
+      var half=8.5,th=1.05;
+      function shellWall(x0,z0,x1,z1,doorAt){
+        var len=Math.hypot(x1-x0,z1-z0),steps=Math.floor(len/1.42);
+        var ry=Math.atan2(x1-x0,z1-z0)+Math.PI/2;
+        for(var i=0;i<steps;i++){
+          var f=(i+0.5)/steps,x=lerp(x0,x1,f),z=lerp(z0,z1,f);
+          var inDoor=doorAt!==undefined&&Math.abs(x-doorAt)<1.05;
+          for(var row=0;row<4;row++){
+            if(inDoor&&row<3)continue;            /* crypt doorway */
+            if(row===3&&rng()<0.16)continue;      /* broken top course */
+            block(x,cy+0.42+row*0.78,z,1.46,0.8,th,ry,tint(),
+              0,(rng()-0.5)*0.03);
+          }
+        }
+      }
+      shellWall(cx-half,cz-half,cx+half,cz-half);
+      shellWall(cx-half,cz+half,cx+half,cz+half,cx-3.5);
+      shellWall(cx-half,cz-half,cx-half,cz+half);
+      shellWall(cx+half,cz-half,cx+half,cz+half);
+      /* cornice ledge + terrace slab (crypt ceiling) + upper tier ring */
+      block(cx,cy+2.86,cz,18.1,0.42,18.1,0,tint());
+      block(cx,cy+3.12,cz,16.9,0.46,16.9,0,tint());
+      block(cx,platY+0.28,cz-6.9,13.8,0.56,0.8,0,tint());
+      block(cx-6.9,platY+0.28,cz,0.8,0.56,13.8,0,tint());
+      block(cx+6.9,platY+0.28,cz,0.8,0.56,13.8,0,tint());
+      block(cx-2.85,platY+0.28,cz+6.9,8.1,0.56,0.8,0,tint());
+      block(cx+6.35,platY+0.28,cz+6.9,1.9,0.56,0.8,0,tint());
+      /* colliders: shell walls (door + stair gaps), terrace parapet */
+      ruinSolid(cx-half,cx-4.62,cz+half-0.55,cz+half+0.55,cy,cy+2.3);
+      ruinSolid(cx-2.38,cx+half,cz+half-0.55,cz+half+0.55,cy,cy+2.3);
+      ruinSolid(cx-half,cx+half,cz-half-0.55,cz-half+0.55,cy,cy+3.1);
+      ruinSolid(cx-half-0.55,cx-half+0.55,cz-half,cz+half,cy,cy+3.1);
+      ruinSolid(cx+half-0.55,cx+half+0.55,cz-half,cz+half,cy,cy+3.1);
+      ruinSolid(cx-7.3,cx+7.3,cz-7.3,cz-6.5,platY,platY+0.62);
+      ruinSolid(cx-7.3,cx+1.55,cz+6.5,cz+7.3,platY,platY+0.62);
+      ruinSolid(cx+5.45,cx+7.3,cz+6.5,cz+7.3,platY,platY+0.62);
+      ruinSolid(cx-7.3,cx-6.5,cz-7.3,cz+7.3,platY,platY+0.62);
+      ruinSolid(cx+6.5,cx+7.3,cz-7.3,cz+7.3,platY,platY+0.62);
+    })();
+    /* broad stair up the south face to the terrace */
+    for(var st=0;st<9;st++){
+      block(cx+3.5,cy+0.22+st*0.365,cz+13.15-st*0.58,3.7,0.44,0.78,0,tint());
     }
+    ruinSolid(cx+1.35,cx+1.72,cz+8.3,cz+13.7,cy,platY+0.4);
+    ruinSolid(cx+5.28,cx+5.65,cz+8.3,cz+13.7,cy,platY+0.4);
     /* central shrine: four walls with a doorway, dark inside, a statue */
     var shrineW=6.4,shrineH=4.6;
     function shrineWall(x,z,len,ry,gap){
@@ -1940,36 +2206,72 @@ function buildForest(){
     shrineWall(cx,cz+shrineW/2,shrineW,0,true);
     shrineWall(cx-shrineW/2,cz,shrineW,Math.PI/2,false);
     shrineWall(cx+shrineW/2,cz,shrineW,Math.PI/2,false);
+    ruinSolid(cx-3.2,cx+3.2,cz-3.62,cz-2.78,platY,platY+4.4);
+    ruinSolid(cx-3.2,cx-1.05,cz+2.78,cz+3.62,platY,platY+4.4);
+    ruinSolid(cx+1.05,cx+3.2,cz+2.78,cz+3.62,platY,platY+4.4);
+    ruinSolid(cx-3.62,cx-2.78,cz-3.2,cz+3.2,platY,platY+4.4);
+    ruinSolid(cx+2.78,cx+3.62,cz-3.2,cz+3.2,platY,platY+4.4);
     block(cx,platY+shrineH+0.3,cz,shrineW+1.2,0.6,shrineW+1.2,0,tint());
+    /* seated shrine statue on a lotus altar, halo disc behind */
     var statue=new THREE.Group();
-    var stBody=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.62,1.7,8),stoneMat);
-    stBody.position.y=0.85;statue.add(stBody);
-    var stHead=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),stoneMat);
-    stHead.position.y=2.05;statue.add(stHead);
-    var stCrown=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.85,8),stoneMat);
-    stCrown.position.y=2.65;statue.add(stCrown);
-    statue.position.set(cx,platY,cz-0.6);
-    statue.traverse(function(o){o.castShadow=true;});
+    var goldMat=new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:0.82,
+      roughness:0.34});
+    function sPart(geo,mat,x,y,z,rx,rz,sc){
+      var m=new THREE.Mesh(geo,mat||stoneMat);
+      m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);
+      if(sc)m.scale.set(sc[0],sc[1],sc[2]);
+      m.castShadow=true;m.receiveShadow=true;statue.add(m);return m;
+    }
+    sPart(new THREE.BoxGeometry(2.5,0.5,1.7),stoneMat,0,0.25,0);
+    sPart(new THREE.CylinderGeometry(1.02,1.18,0.42,12),stoneMat,0,0.7,0);
+    sPart(new THREE.TorusGeometry(0.78,0.3,8,14),stoneMat,0,1.02,0.08,Math.PI/2.25,0,[1,1,0.62]);
+    sPart(new THREE.CylinderGeometry(0.46,0.72,1.25,10),stoneMat,0,1.72,0);
+    sPart(new THREE.SphereGeometry(0.5,10,8),stoneMat,0,2.18,0,0,0,[1.18,0.72,0.9]);
+    sPart(new THREE.CylinderGeometry(0.13,0.16,1.05,7),stoneMat,-0.62,1.78,0.12,0.5,0.42);
+    sPart(new THREE.CylinderGeometry(0.13,0.16,1.05,7),stoneMat,0.62,1.78,0.12,0.5,-0.42);
+    sPart(new THREE.SphereGeometry(0.2,8,7),stoneMat,0,1.28,0.52,0,0,[1.5,0.6,1]);
+    sPart(new THREE.SphereGeometry(0.42,12,10),stoneMat,0,2.78,0,0,0,[0.92,1.08,0.95]);
+    sPart(new THREE.SphereGeometry(0.2,9,8),stoneMat,0,3.2,0);
+    sPart(new THREE.ConeGeometry(0.13,0.42,8),goldMat,0,3.52,0);
+    sPart(new THREE.SphereGeometry(0.11,7,6),stoneMat,-0.42,2.68,0,0,0,[0.55,1.5,0.7]);
+    sPart(new THREE.SphereGeometry(0.11,7,6),stoneMat,0.42,2.68,0,0,0,[0.55,1.5,0.7]);
+    var halo=sPart(new THREE.CylinderGeometry(1.32,1.32,0.09,24),
+      new THREE.MeshStandardMaterial({map:carvedTex,roughness:0.9}),
+      0,2.35,-0.62,Math.PI/2,0);
+    halo.castShadow=false;
+    statue.position.set(cx,platY,cz-1.15);
     g.add(statue);
+    ruinSolid(cx-1.35,cx+1.35,cz-2.1,cz-0.2,platY,platY+2.6);
     /* prang towers: stacked shrinking tiers with a stepped spire */
     var towerTops=[];
-    function tower(tx,tz,height,base){
-      var tiers=6;
+    function tower(tx,tz,height,base,baseY,broken){
+      var tiers=7;
       for(var i=0;i<tiers;i++){
-        var f=i/tiers,s2=base*(1-f*0.62);
-        block(tx,platY+height*f+height/tiers/2,tz,s2,height/tiers+0.06,s2,
+        var f=i/tiers,s2=base*(1-f*0.6);
+        block(tx,baseY+height*f+height/tiers/2,tz,s2,height/tiers+0.07,s2,
           (i%2)*Math.PI/4,tint());
+        /* corner finials on each tier */
+        if(i>0&&i<tiers-1)for(var cn=0;cn<4;cn++){
+          var ca3=cn*Math.PI/2+Math.PI/4;
+          block(tx+Math.cos(ca3)*s2*0.52,baseY+height*f+0.34,
+            tz+Math.sin(ca3)*s2*0.52,0.34,0.72,0.34,ca3,tint());
+        }
       }
-      for(var j=0;j<4;j++){
-        var s3=base*0.34*(1-j*0.24);
-        block(tx,platY+height+0.4+j*0.72,tz,s3,0.78,s3,(j%2)*Math.PI/4,tint());
+      var spireN=broken?1:4;
+      for(var j=0;j<spireN;j++){
+        var s3=base*0.36*(1-j*0.24);
+        block(tx,baseY+height+0.42+j*0.74,tz,s3,0.8,s3,(j%2)*Math.PI/4,tint());
       }
-      towerTops.push(new THREE.Vector3(tx,platY+height+3.4,tz));
+      if(!broken)block(tx,baseY+height+3.35,tz,0.3,0.95,0.3,0,tint());
+      towerTops.push(new THREE.Vector3(tx,baseY+height+(broken?1.2:3.6),tz));
+      if(baseY<platY-0.5)
+        ruinSolid(tx-base*0.46,tx+base*0.46,tz-base*0.46,tz+base*0.46,cy,cy+height);
     }
-    tower(cx,cz,7.5,5.2);                        /* central prang over shrine */
-    tower(cx-13,cz-10,5.2,3.8);tower(cx+13,cz-10,4.4,3.8);
-    tower(cx-13,cz+10,3.6,3.8);tower(cx+13,cz+10,5.6,3.8);
-    tower(cx-19,cz,2.8,3.2);tower(cx+19,cz+2,3.4,3.2);
+    tower(cx,cz,7.6,5.4,platY+4.55,false);       /* central prang over shrine */
+    tower(cx-13.5,cz-10.5,8.6,4.7,cy,false);
+    tower(cx+13.5,cz-10.5,7.4,4.7,cy,true);      /* broken spire */
+    tower(cx-13.5,cz+10.5,6.2,4.7,cy,true);
+    tower(cx+13.5,cz+10.5,9.2,4.7,cy,false);
     /* gateway: pillars, broken lintel, guardian statues */
     var gateX=cx+W*0.44,gateZ=cz+D;
     RUINS.gateX=gateX;RUINS.gateZ=gateZ;
@@ -2225,6 +2527,775 @@ function buildForest(){
     }
     if(ruinsAnim){ruinsAnim.birds=ruinBirds;ruinsAnim.birdGroup=birdGroup;
       ruinsAnim.birdMat=birdMat;}
+    /* ============ full-detail layer: interior + exterior ============
+       Instanced throughout; small detail distance-gated in the loop.
+       A private rng keeps the rest of the seeded forest unchanged. */
+    var r2=mulberry32(20261216);
+    var Q=state.quality==="smooth"||lowPower?0.55:
+      (state.quality==="high"?1.4:1);
+    var detailNear=new THREE.Group(),detailMid=new THREE.Group();
+    g.add(detailMid);g.add(detailNear);
+    var darkStone=new THREE.MeshStandardMaterial({map:stoneTex,color:0x8d8272,
+      bumpMap:stoneTex,bumpScale:0.35,roughness:1});
+    var carvedMat=new THREE.MeshStandardMaterial({map:carvedTex,
+      bumpMap:carvedTex,bumpScale:0.5,roughness:0.94});
+    var bronzeMat=new THREE.MeshStandardMaterial({color:0x8a6a3c,metalness:0.75,
+      roughness:0.42});
+    var terraMat=new THREE.MeshStandardMaterial({color:0x9a5f3d,roughness:0.92,
+      flatShading:true});
+    var puddleMat=new THREE.MeshStandardMaterial({color:0x9fc8d8,transparent:true,
+      opacity:0.72,roughness:0.06,metalness:0.35});
+    var flameMat=new THREE.MeshBasicMaterial({color:0xffb03a,transparent:true,
+      opacity:0.92});
+    function dm(geo,mat,x,y,z,rx,ry,rz,parent){
+      var m=new THREE.Mesh(geo,mat);
+      m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+      m.castShadow=true;m.receiveShadow=true;
+      (parent||detailMid).add(m);return m;
+    }
+    function inst(geo,mat,list,parent,shadow){
+      if(!list.length)return null;
+      var m=new THREE.InstancedMesh(geo,mat,list.length);
+      m.frustumCulled=false;
+      m.castShadow=shadow!==false;m.receiveShadow=true;
+      list.forEach(function(it,i){
+        dummy.position.set(it.x,it.y,it.z);
+        dummy.rotation.set(it.rx||0,it.ry||0,it.rz||0);
+        dummy.scale.set(it.sx||1,it.sy||1,it.sz||1);
+        dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);
+        if(it.c)m.setColorAt(i,it.c);
+      });
+      (parent||detailMid).add(m);return m;
+    }
+    function tint2(){return tmpColor.setHex(
+      sand[(r2()*sand.length)|0]).multiplyScalar(0.78+r2()*0.4).clone();}
+    /* seated Buddha builder; broken variants lose head / arm / tilt */
+    function makeBuddha(sc,broken,mat){
+      var b=new THREE.Group(),M=mat||stoneMat;
+      function part(geo,x,y,z,rx,rz,sx,sy,sz){
+        var m=new THREE.Mesh(geo,M);
+        m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);
+        m.scale.set(sx||1,sy||1,sz||1);
+        m.castShadow=true;m.receiveShadow=true;b.add(m);return m;
+      }
+      part(new THREE.BoxGeometry(2.3,0.46,1.6),0,0.23,0);
+      part(new THREE.CylinderGeometry(0.95,1.12,0.4,12),0,0.64,0);
+      part(new THREE.TorusGeometry(0.72,0.28,8,14),0,0.95,0.08,Math.PI/2.25,0,1,1,0.62);
+      part(new THREE.CylinderGeometry(0.44,0.68,1.2,10),0,1.62,0);
+      part(new THREE.SphereGeometry(0.48,10,8),0,2.06,0,0,0,1.18,0.72,0.9);
+      if(broken!==2)part(new THREE.CylinderGeometry(0.12,0.15,1.0,7),
+        -0.6,1.68,0.12,0.5,0.42);
+      part(new THREE.CylinderGeometry(0.12,0.15,1.0,7),0.6,1.68,0.12,0.5,-0.42);
+      part(new THREE.SphereGeometry(0.19,8,7),0,1.2,0.5,0,0,1.5,0.6,1);
+      if(broken!==1){
+        part(new THREE.SphereGeometry(0.4,12,10),0,2.64,0,0,0,0.92,1.08,0.95);
+        part(new THREE.SphereGeometry(0.19,9,8),0,3.04,0);
+        part(new THREE.ConeGeometry(0.12,0.4,8),0,3.34,0);
+        part(new THREE.SphereGeometry(0.1,7,6),-0.4,2.54,0,0,0,0.55,1.5,0.7);
+        part(new THREE.SphereGeometry(0.1,7,6),0.4,2.54,0,0,0,0.55,1.5,0.7);
+      }
+      b.scale.setScalar(sc||1);
+      return b;
+    }
+    /* guardian lion; broken = head fallen beside it */
+    function makeLion(sc,broken){
+      var b=new THREE.Group();
+      function part(geo,x,y,z,rx,rz,sx,sy,sz){
+        var m=new THREE.Mesh(geo,stoneMat);
+        m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);
+        m.scale.set(sx||1,sy||1,sz||1);
+        m.castShadow=true;m.receiveShadow=true;b.add(m);return m;
+      }
+      part(new THREE.BoxGeometry(1.15,0.4,1.7),0,0.2,0);
+      part(new THREE.SphereGeometry(0.62,10,8),0,0.95,-0.28,0,0,0.95,1.05,1.15);
+      part(new THREE.SphereGeometry(0.52,10,8),0,1.28,0.34,0,0,1,1.15,0.95);
+      part(new THREE.CylinderGeometry(0.17,0.2,1.05,8),-0.34,0.72,0.62);
+      part(new THREE.CylinderGeometry(0.17,0.2,1.05,8),0.34,0.72,0.62);
+      part(new THREE.SphereGeometry(0.24,8,7),-0.34,0.22,0.78,0,0,1,0.6,1.3);
+      part(new THREE.SphereGeometry(0.24,8,7),0.34,0.22,0.78,0,0,1,0.6,1.3);
+      if(!broken){
+        part(new THREE.TorusGeometry(0.52,0.24,8,14),0,1.95,0.34);
+        part(new THREE.SphereGeometry(0.44,11,9),0,1.95,0.42,0,0,0.95,1.05,0.95);
+        part(new THREE.BoxGeometry(0.5,0.34,0.42),0,1.78,0.8);
+        part(new THREE.ConeGeometry(0.13,0.34,7),-0.3,2.42,0.34,0,0.3);
+        part(new THREE.ConeGeometry(0.13,0.34,7),0.3,2.42,0.34,0,-0.3);
+        part(new THREE.SphereGeometry(0.09,7,6),-0.17,2.06,0.8);
+        part(new THREE.SphereGeometry(0.09,7,6),0.17,2.06,0.8);
+      }else{
+        var hd=part(new THREE.SphereGeometry(0.44,11,9),0.95,0.42,0.95,0.7,0.9);
+        hd.scale.set(0.95,1.05,0.95);
+        part(new THREE.TorusGeometry(0.5,0.22,8,14),0.95,0.4,0.9,1.2,0.4);
+      }
+      for(var ti=0;ti<4;ti++)
+        part(new THREE.SphereGeometry(0.13-ti*0.015,7,6),
+          0.3+ti*0.1,0.75+ti*0.34,-0.95+ti*0.06);
+      b.scale.setScalar(sc||1);
+      return b;
+    }
+    var jarGeo=latheGeo([[0.02,0],[0.34,0.04],[0.46,0.34],[0.4,0.68],
+      [0.2,0.88],[0.24,1.02],[0.3,1.08]],10,0,0.05);
+    var gobletGeo=latheGeo([[0.2,0],[0.07,0.06],[0.07,0.3],[0.24,0.44],
+      [0.3,0.68],[0.26,0.78]],10,0,0);
+
+    /* ---------- carved relief panels everywhere ---------- */
+    var panels=[];
+    function panel(x,y,z,ry,sc){panels.push({x:x,y:y,z:z,ry:ry,
+      sx:sc||1,sy:sc||1,sz:1,c:tint2()});}
+    for(var pni=0;pni<5;pni++)panel(cx-5.2+pni*2.6,cy+1.55,cz-7.32,0,1.05);
+    for(var pei=0;pei<4;pei++){
+      panel(cx-7.32,cy+1.55,cz-4.5+pei*3,Math.PI/2,1.05);
+      panel(cx+7.32,cy+1.55,cz-4.5+pei*3,-Math.PI/2,1.05);
+    }
+    panel(cx-2.2,platY+2.1,cz-2.72,0,0.95);panel(cx+2.2,platY+2.1,cz-2.72,0,0.95);
+    panel(cx-2.72,platY+2.1,cz,Math.PI/2,0.95);
+    panel(cx+2.72,platY+2.1,cz,-Math.PI/2,0.95);
+    panel(cx-2.35,platY+2.2,cz+3.68,0,0.9);panel(cx+2.35,platY+2.2,cz+3.68,0,0.9);
+    for(var pwi=0;pwi<7;pwi++)panel(cx-18+pwi*6,cy+1.7,cz-D+0.62,0,1.1);
+    panel(gateX-2.6,cy+3.1,gateZ+0.82,0,1);panel(gateX+2.6,cy+3.1,gateZ+0.82,0,1);
+    inst(new THREE.BoxGeometry(1.15,1.72,0.14),carvedMat,panels,detailMid);
+    panels.length=0;
+
+    /* ---------- crypt hall interior ---------- */
+    var crypt=new THREE.Group();detailMid.add(crypt);
+    dm(new THREE.BoxGeometry(15.6,0.24,15.6),darkStone,cx,cy+0.16,cz,0,0,0,crypt)
+      .castShadow=false;
+    for(var bi=0;bi<5;bi++)
+      dm(new THREE.BoxGeometry(15.4,0.34,0.55),darkStone,
+        cx,cy+2.52,cz-6+bi*3,0,0,0,crypt);
+    var pillarList=[],capitalList=[];
+    [-4.3,4.3].forEach(function(pox){[-4.6,0,4.6].forEach(function(poz){
+      pillarList.push({x:cx+pox,y:cy+0.28,z:cz+poz,sy:2.15,c:tint2()});
+      capitalList.push({x:cx+pox,y:cy+2.42,z:cz+poz,c:tint2()});
+      capitalList.push({x:cx+pox,y:cy+0.42,z:cz+poz,c:tint2()});
+      ruinSolid(cx+pox-0.45,cx+pox+0.45,cz+poz-0.45,cz+poz+0.45,cy,cy+2.6);
+    });});
+    var pilGeo=new THREE.CylinderGeometry(0.36,0.44,1,10);pilGeo.translate(0,0.5,0);
+    inst(pilGeo,carvedMat,pillarList,crypt);
+    inst(new THREE.BoxGeometry(1.05,0.34,1.05),stoneMat,capitalList,crypt);
+    /* altar + great statue at the north end, treasure cage before it */
+    dm(new THREE.BoxGeometry(6.4,0.5,2.6),stoneMat,cx,cy+0.53,cz-6.1,0,0,0,crypt);
+    dm(new THREE.BoxGeometry(5.2,0.45,2.0),stoneMat,cx,cy+0.98,cz-6.2,0,0,0,crypt);
+    var cryptBuddha=makeBuddha(0.62,false);
+    cryptBuddha.position.set(cx,cy+1.2,cz-6.25);crypt.add(cryptBuddha);
+    ruinSolid(cx-3.2,cx+3.2,cz-7.4,cz-4.8,cy,cy+2.4);
+    /* sarcophagus with lid ajar + gold death mask */
+    dm(new THREE.BoxGeometry(1.5,0.85,3.1),darkStone,cx-4.3,cy+0.7,cz+1.8,0,0.06,0,crypt);
+    dm(new THREE.BoxGeometry(1.55,0.22,3.15),stoneMat,cx-4.05,cy+1.22,cz+1.55,0.1,0.22,0.14,crypt);
+    dm(new THREE.SphereGeometry(0.34,12,10),goldMat,cx-4.3,cy+1.18,cz+0.75,0,0,0,crypt)
+      .scale.set(0.85,1.05,0.95);
+    ruinSolid(cx-5.15,cx-3.45,cz+0.15,cz+3.45,cy,cy+1.4);
+    /* treasure: chests, coin piles, gems, goblets, jars */
+    function chest(x,y,z,ry,open,parent){
+      var cg=new THREE.Group();cg.position.set(x,y,z);cg.rotation.y=ry;
+      var base=new THREE.Mesh(new THREE.BoxGeometry(1.25,0.62,0.85),MAT.woodDark);
+      base.position.y=0.31;base.castShadow=true;cg.add(base);
+      var lid=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,1.25,10,1,false,0,Math.PI),
+        MAT.wood);
+      lid.rotation.z=Math.PI/2;lid.rotation.y=Math.PI/2;
+      lid.position.set(0,0.62,-0.42);lid.castShadow=true;
+      var lidPivot=new THREE.Group();lidPivot.position.set(0,0.62,-0.42);
+      lid.position.set(0,0,0.42);lidPivot.add(lid);
+      lidPivot.rotation.x=open?-1.85:0;cg.add(lidPivot);
+      [-0.45,0.45].forEach(function(bx){
+        var band=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.66,0.89),bronzeMat);
+        band.position.set(bx,0.31,0);cg.add(band);});
+      var lock=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.26,0.08),goldMat);
+      lock.position.set(0,0.52,0.46);cg.add(lock);
+      (parent||crypt).add(cg);
+      return {group:cg,lid:lidPivot};
+    }
+    chest(cx-1.9,cy+0.28,cz-3.6,0.3,true);
+    chest(cx+2.0,cy+0.28,cz-3.7,-0.25,true);
+    var coins=[],gems=[],goblets=[];
+    var coinN=Math.round(300*Q);
+    for(var cni=0;cni<coinN;cni++){
+      var pile=cni%3,pcx=[cx,cx-1.9,cx+2.0][pile],pcz=[cz-3.55,cz-3.6,cz-3.7][pile];
+      var ca4=r2()*6.28,cd2=Math.pow(r2(),0.6)*(pile?0.42:0.95);
+      coins.push({x:pcx+Math.cos(ca4)*cd2,
+        y:cy+0.32+(1-cd2)*0.3*(pile?0.7:1)+r2()*0.05,
+        z:pcz+Math.sin(ca4)*cd2,rx:(r2()-0.5)*0.7,ry:r2()*3,rz:(r2()-0.5)*0.7,
+        c:tmpColor.setHex(0xd8b45a).multiplyScalar(0.8+r2()*0.45).clone()});
+    }
+    inst(new THREE.CylinderGeometry(0.085,0.085,0.022,9),
+      new THREE.MeshStandardMaterial({metalness:0.85,roughness:0.3}),
+      coins,detailNear,false);
+    var gemCols=[0xd23b4e,0x2e9e6b,0x3a6fd8,0x9b4fd8,0xe8a33a];
+    for(var gmi=0;gmi<Math.round(46*Q);gmi++){
+      var ga=r2()*6.28,gd=Math.pow(r2(),0.7)*1.05;
+      gems.push({x:cx+Math.cos(ga)*gd,y:cy+0.42+r2()*0.34,
+        z:cz-3.55+Math.sin(ga)*gd,rx:r2()*3,ry:r2()*3,
+        sx:0.7+r2(),sy:0.7+r2(),sz:0.7+r2(),
+        c:tmpColor.setHex(gemCols[(r2()*gemCols.length)|0]).clone()});
+    }
+    inst(new THREE.OctahedronGeometry(0.09),
+      new THREE.MeshStandardMaterial({roughness:0.15,metalness:0.2,
+        emissive:0x222222}),gems,detailNear,false);
+    for(var gbi=0;gbi<9;gbi++)
+      goblets.push({x:cx-2.6+r2()*5.2,y:cy+0.3,z:cz-4.3+r2()*1.5,
+        rz:r2()<0.4?1.45:0,c:tint2()});
+    inst(gobletGeo,goldMat,goblets,detailNear);
+    var jars=[];
+    for(var jri=0;jri<16;jri++){
+      var side=jri%2?1:-1;
+      jars.push({x:cx+side*(6.3+r2()*0.7),y:cy+0.28,z:cz-5.5+Math.floor(jri/2)*1.55+r2()*0.5,
+        ry:r2()*3,rz:r2()<0.22?1.5:0,sx:0.8+r2()*0.5,sy:0.8+r2()*0.6,sz:0.8+r2()*0.5,
+        c:tmpColor.setHex([0x9a5f3d,0x8a5232,0xa87048][(r2()*3)|0])
+          .multiplyScalar(0.85+r2()*0.3).clone()});
+    }
+    inst(jarGeo,new THREE.MeshStandardMaterial({roughness:0.92,flatShading:true}),
+      jars,detailMid);
+    /* collapsed corner + spike pit (visual trap, rubble-ringed) */
+    var rubbleIn=[];
+    for(var rui=0;rui<Math.round(70*Q);rui++){
+      var rux=cx-6.6+r2()*3.4,ruz=cz-6.8+r2()*3.2,rus=0.3+r2()*0.95;
+      rubbleIn.push({x:rux,y:cy+0.3+Math.max(0,1.6-Math.hypot(rux-cx+5.4,ruz-cz+5.6))*0.55,
+        z:ruz,rx:r2()*0.8,ry:r2()*3,rz:r2()*0.8,sx:rus,sy:rus*0.75,sz:rus,c:tint2()});
+    }
+    inst(new THREE.BoxGeometry(1,1,1),stoneMat,rubbleIn,detailMid);
+    dm(new THREE.BoxGeometry(2.5,0.16,2.5),
+      new THREE.MeshBasicMaterial({color:0x0a0d08}),cx+5.6,cy+0.3,cz+5.4,0,0,0,crypt)
+      .castShadow=false;
+    var spikes=[];
+    for(var spi=0;spi<22;spi++)
+      spikes.push({x:cx+4.7+r2()*1.8,y:cy+0.3,z:cz+4.5+r2()*1.8,
+        rx:(r2()-0.5)*0.35,rz:(r2()-0.5)*0.35,sy:0.7+r2()*0.8});
+    var spikeGeo=new THREE.ConeGeometry(0.07,0.85,6);spikeGeo.translate(0,0.42,0);
+    inst(spikeGeo,MAT.woodDark,spikes,detailNear);
+    dm(new THREE.BoxGeometry(1.5,0.18,1.1),stoneMat,cx+5.1,cy+0.42,cz+4.6,0.12,0.5,0.2,crypt);
+    ruinSolid(cx+4.25,cx+6.95,cz+4.05,cz+6.75,cy,cy+1.1);
+    /* hanging roots through ceiling cracks */
+    var rootIn=[];
+    for(var rti=0;rti<Math.round(26*Q);rti++){
+      var rtx=cx+(r2()-0.5)*13,rtz=cz+(r2()-0.5)*13;
+      rootIn.push({x:rtx,y:cy+2.6,z:rtz,rx:Math.PI+(r2()-0.5)*0.4,
+        rz:(r2()-0.5)*0.4,sx:0.16+r2()*0.2,sy:0.7+r2()*1.3,sz:0.16+r2()*0.2,
+        c:tmpColor.setHex(0x6d5a40).multiplyScalar(0.8+r2()*0.4).clone()});
+    }
+    inst(GEO.branch,MAT.bark,rootIn,detailNear,false);
+    /* torches + warm point lights (distance-gated in the loop) */
+    var flames=[],torchLights=[];
+    [[cx-7.15,cz-2,Math.PI/2],[cx+7.15,cz-2,-Math.PI/2],
+     [cx-7.15,cz+3.4,Math.PI/2],[cx+7.15,cz+3.4,-Math.PI/2]].forEach(function(tp){
+      dm(new THREE.CylinderGeometry(0.045,0.06,0.85,6),MAT.woodDark,
+        tp[0],cy+1.55,tp[1],0.5*Math.cos(tp[2]),0,0.5*Math.sin(tp[2]),crypt);
+      var fl=dm(new THREE.ConeGeometry(0.14,0.46,8),flameMat,
+        tp[0]-Math.sin(tp[2])*0.34,cy+2.08,tp[1]-Math.cos(tp[2])*0.34,0,0,0,crypt);
+      fl.castShadow=false;flames.push(fl);
+    });
+    [[cx,cz-3.4],[cx,cz+3.6]].forEach(function(lp){
+      var pl=new THREE.PointLight(0xffa845,0,17,1.6);
+      pl.position.set(lp[0],cy+2.15,lp[1]);crypt.add(pl);torchLights.push(pl);
+    });
+    var shrineLight=new THREE.PointLight(0xffc478,0,13,1.6);
+    shrineLight.position.set(cx,platY+2.6,cz+0.6);g.add(shrineLight);
+    torchLights.push(shrineLight);
+
+    /* ---------- shrine interior offerings ---------- */
+    var bowls=[];
+    for(var bwi=0;bwi<7;bwi++)
+      bowls.push({x:cx-1.5+bwi*0.5,y:platY+0.06,z:cz+0.55+(bwi%2)*0.3,
+        sx:0.8,sy:0.55,sz:0.8,c:tint2()});
+    inst(gobletGeo,bronzeMat,bowls,detailNear);
+    dm(new THREE.BoxGeometry(0.34,3.6,0.34),MAT.woodDark,
+      cx+1.7,platY+1.7,cz-0.4,0.5,0.2,0.62,detailMid);   /* fallen roof beam */
+    var miniStupas=[];
+    [-2.3,2.3].forEach(function(mox){
+      miniStupas.push({x:cx+mox,y:platY,z:cz-2.2,sy:1.15,c:tint2()});
+      miniStupas.push({x:cx+mox,y:platY,z:cz+2.2,sy:0.85,c:tint2()});
+    });
+    var stupaGeo=latheGeo([[0.42,0],[0.42,0.22],[0.3,0.4],[0.34,0.62],
+      [0.2,0.95],[0.07,1.3],[0.01,1.55]],10,0,0.04);
+    inst(stupaGeo,stoneMat,miniStupas,detailMid);
+
+    /* ---------- east / west gallery chambers ---------- */
+    function gallery(sideSign){
+      var gx=cx+sideSign*17.5,gz=cz,grp=new THREE.Group();detailMid.add(grp);
+      dm(new THREE.BoxGeometry(6.6,0.24,8.6),darkStone,gx,cy+0.14,gz,0,0,0,grp)
+        .castShadow=false;
+      var wallH=3.1;
+      function gWall(x,z,len,ry,gapAt,brokenTop){
+        var steps=Math.floor(len/1.35);
+        for(var i=0;i<steps;i++){
+          var f=(i+0.5)/steps,lx=(f-0.5)*len;
+          var wx=x+Math.cos(ry)*lx,wz=z-Math.sin(ry)*lx;
+          var inGap=gapAt!==undefined&&Math.abs(lx-gapAt)<0.95;
+          var rows=brokenTop?2+Math.floor(r2()*3):4;
+          for(var row=0;row<rows;row++){
+            if(inGap&&row<3)continue;
+            dm(new THREE.BoxGeometry(1.4,0.8,0.85),stoneMat,
+              wx,cy+0.55+row*0.79,wz,0,ry,(r2()-0.5)*0.04,grp);
+          }
+        }
+      }
+      gWall(gx+sideSign*3.1,gz,8.2,Math.PI/2,undefined,false);
+      gWall(gx-sideSign*3.1,gz,8.2,Math.PI/2,0,false);   /* door to courtyard */
+      gWall(gx,gz-4.1,6.2,0,undefined,true);
+      gWall(gx,gz+4.1,6.2,0,undefined,true);
+      /* collapsed roof: two slabs, one slid inside */
+      dm(new THREE.BoxGeometry(6.9,0.34,4.6),stoneMat,gx,cy+wallH+0.35,gz-2.1,
+        0.1,0,sideSign*0.07,grp);
+      dm(new THREE.BoxGeometry(5.6,0.32,3.9),stoneMat,gx-sideSign*0.5,cy+1.55,gz+2.6,
+        0.52,0.12,sideSign*0.3,grp);
+      dm(new THREE.BoxGeometry(3.4,0.3,2.6),stoneMat,gx+sideSign*1.4,cy+0.55,gz+3.1,
+        0.16,0.7,0.1,grp);
+      var gb=makeBuddha(0.58,sideSign<0?1:2);
+      gb.position.set(gx+sideSign*1.7,cy+0.26,gz-1.6);
+      gb.rotation.y=-sideSign*Math.PI/2;grp.add(gb);
+      var gjars=[];
+      for(var gi=0;gi<7;gi++)
+        gjars.push({x:gx+sideSign*(2.1+r2()*0.6),y:cy+0.26,z:gz+0.6+gi*0.52,
+          ry:r2()*3,rz:r2()<0.25?1.5:0,sx:0.75+r2()*0.4,sy:0.75+r2()*0.5,
+          sz:0.75+r2()*0.4,
+          c:tmpColor.setHex(0x9a5f3d).multiplyScalar(0.8+r2()*0.4).clone()});
+      inst(jarGeo,new THREE.MeshStandardMaterial({roughness:0.92,flatShading:true}),
+        gjars,grp);
+      panel(gx+sideSign*2.62,cy+1.6,gz+1.8,-sideSign*Math.PI/2,1);
+      panel(gx+sideSign*2.62,cy+1.6,gz-3.2,-sideSign*Math.PI/2,1);
+      /* colliders */
+      ruinSolid(Math.min(gx+sideSign*2.65,gx+sideSign*3.55),
+        Math.max(gx+sideSign*2.65,gx+sideSign*3.55),gz-4.1,gz+4.1,cy,cy+3.2);
+      var dx0=gx-sideSign*3.1;
+      ruinSolid(Math.min(dx0-0.45,dx0+0.45),Math.max(dx0-0.45,dx0+0.45),
+        gz-4.1,gz-0.95,cy,cy+3.2);
+      ruinSolid(Math.min(dx0-0.45,dx0+0.45),Math.max(dx0-0.45,dx0+0.45),
+        gz+0.95,gz+4.1,cy,cy+3.2);
+      ruinSolid(gx-3.1,gx+3.1,gz-4.55,gz-3.65,cy,cy+2.2);
+      ruinSolid(gx-3.1,gx+3.1,gz+3.65,gz+4.55,cy,cy+2.2);
+      ruinSolid(gx+sideSign*1.7-0.95,gx+sideSign*1.7+0.95,gz-2.55,gz-0.65,cy,cy+2.2);
+      return grp;
+    }
+    gallery(-1);gallery(1);
+    /* gallery panels were queued after the panel instancing: add them now */
+    inst(new THREE.BoxGeometry(1.15,1.72,0.14),carvedMat,panels.splice(0),detailMid);
+
+    /* ---------- exterior: naga stair rails, lions, stupas ---------- */
+    var nagaSegs=[];
+    [-1,1].forEach(function(ns){
+      for(var ni=0;ni<15;ni++){
+        var nf=ni/14;
+        nagaSegs.push({x:cx+3.5+ns*1.95,
+          y:cy+0.72+nf*(platY-cy-0.1)+Math.sin(nf*Math.PI*3)*0.09,
+          z:cz+13.9-nf*5.3,sx:0.85,sy:0.85,sz:1.25,c:tint2()});
+      }
+      var head=new THREE.Group();
+      var skull=new THREE.Mesh(new THREE.SphereGeometry(0.42,11,9),stoneMat);
+      skull.scale.set(0.9,1.05,1.25);skull.castShadow=true;head.add(skull);
+      var jaw=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.2,0.85),stoneMat);
+      jaw.position.set(0,-0.3,0.34);jaw.rotation.x=0.4;head.add(jaw);
+      for(var ci3=0;ci3<5;ci3++){
+        var crest=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.62-ci3*0.07,7),
+          stoneMat);
+        var cang=(ci3-2)*0.42;
+        crest.position.set(Math.sin(cang)*0.42,0.52+Math.cos(cang)*0.16,-0.12);
+        crest.rotation.z=-cang;crest.castShadow=true;head.add(crest);
+      }
+      head.position.set(cx+3.5+ns*1.95,cy+1.25,cz+14.35);
+      head.rotation.x=-0.35;detailMid.add(head);
+      var tail=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.5,8),stoneMat);
+      tail.position.set(cx+3.5+ns*1.95,platY+0.75,cz+8.35);
+      tail.rotation.x=0.5;tail.castShadow=true;detailMid.add(tail);
+    });
+    inst(new THREE.SphereGeometry(0.34,10,8),stoneMat,nagaSegs,detailMid);
+    [[gateX-4.6,gateZ+3.2,0.5,false],[gateX+4.6,gateZ+3.2,-0.5,true],
+     [cx+1.2,cz+14.6,0.25,false],[cx+5.8,cz+14.6,-0.25,false]].forEach(function(lp){
+      var lion=makeLion(1.05,lp[3]);
+      lion.position.set(lp[0],groundH(lp[0],lp[1])+0.05,lp[1]);
+      lion.rotation.y=lp[2];detailMid.add(lion);
+      ruinSolid(lp[0]-0.75,lp[0]+0.75,lp[1]-0.95,lp[1]+0.95,cy,cy+2.4);
+    });
+    var terraceStupas=[];
+    [[-6.2,-6.2],[6.2,-6.2],[-6.2,6.2],[6.2,6.2]].forEach(function(tp){
+      terraceStupas.push({x:cx+tp[0],y:platY+0.1,z:cz+tp[1],sy:1.5,c:tint2()});
+    });
+    inst(stupaGeo,stoneMat,terraceStupas,detailMid);
+    /* courtyard Buddha row along the north wall, in varied ruin */
+    for(var bri=0;bri<5;bri++){
+      var bb=makeBuddha(0.72,bri===1?1:(bri===3?2:0));
+      bb.position.set(cx-12+bri*6,cy+0.18,cz-15.2);
+      if(bri===4){bb.rotation.z=0.16;bb.position.y=cy-0.15;}
+      detailMid.add(bb);
+      ruinSolid(cx-13+bri*6,cx-11+bri*6,cz-16,cz-14.4,cy,cy+2.2);
+    }
+    /* fallen Buddha heads + torso fragments */
+    [[cx-8,cz+12.5,0.8],[cx+16,cz+6,2.2],[cx-16.5,cz-6,1.4]].forEach(function(hp){
+      var hg=new THREE.Group();
+      var hm=new THREE.Mesh(new THREE.SphereGeometry(0.62,13,11),stoneMat);
+      hm.scale.set(0.92,1.08,0.95);hm.castShadow=true;hg.add(hm);
+      var us=new THREE.Mesh(new THREE.SphereGeometry(0.3,9,8),stoneMat);
+      us.position.y=0.62;hg.add(us);
+      var ear=new THREE.Mesh(new THREE.SphereGeometry(0.16,7,6),stoneMat);
+      ear.scale.set(0.55,1.6,0.7);ear.position.set(0.6,-0.15,0);hg.add(ear);
+      hg.position.set(hp[0],groundH(hp[0],hp[1])+0.42,hp[1]);
+      hg.rotation.set(0.5,hp[2],0.85);detailMid.add(hg);
+    });
+    /* fallen pillars, drums, capitals, roof tiles */
+    var fallenCols=[],drums=[],tiles=[];
+    for(var fci=0;fci<Math.round(20*Q);fci++){
+      var fa2=r2()*6.28,fd2=10.5+r2()*11;
+      var fx2=cx+Math.cos(fa2)*fd2,fz2=cz+Math.sin(fa2)*fd2*0.78;
+      if(Math.abs(fx2-cx)<9.5&&Math.abs(fz2-cz)<9.5)continue;
+      fallenCols.push({x:fx2,y:cy+0.42,z:fz2,rx:Math.PI/2-0.06,ry:r2()*3,
+        sy:2.2+r2()*2.6,c:tint2()});
+    }
+    inst(pilGeo,stoneMat,fallenCols,detailMid);
+    for(var dri=0;dri<Math.round(26*Q);dri++){
+      var da=r2()*6.28,dd=9+r2()*13;
+      drums.push({x:cx+Math.cos(da)*dd,y:cy+0.34,z:cz+Math.sin(da)*dd*0.78,
+        rx:r2()<0.6?Math.PI/2:0,ry:r2()*3,c:tint2()});
+    }
+    inst(new THREE.CylinderGeometry(0.46,0.46,0.68,11),carvedMat,drums,detailMid);
+    for(var tli=0;tli<Math.round(150*Q);tli++){
+      var ta=r2()*6.28,td=8.5+r2()*14;
+      tiles.push({x:cx+Math.cos(ta)*td,y:cy+0.16+r2()*0.12,
+        z:cz+Math.sin(ta)*td*0.78,rx:(r2()-0.5)*0.5,ry:r2()*3,rz:(r2()-0.5)*0.5,
+        c:tmpColor.setHex([0x8a5a40,0x7a4e36,0x96684a][(r2()*3)|0])
+          .multiplyScalar(0.8+r2()*0.4).clone()});
+    }
+    inst(new THREE.BoxGeometry(0.52,0.07,0.72),
+      new THREE.MeshStandardMaterial({roughness:0.95}),tiles,detailNear,false);
+    /* broken east moat bridge: posts + snapped planks */
+    for(var bri2=0;bri2<5;bri2++){
+      dm(new THREE.CylinderGeometry(0.11,0.13,1.7,7),MAT.woodDark,
+        cx+25.5+bri2*1.15,cy+0.35,cz-4.6+(bri2%2)*2.2,(r2()-0.5)*0.24,0,(r2()-0.5)*0.24,
+        detailMid);
+      if(bri2<3)dm(new THREE.BoxGeometry(1.5,0.1,2.3),MAT.wood,
+        cx+25.9+bri2*1.15,cy+0.72-bri2*0.16,cz-3.5,(r2()-0.5)*0.2,0.06,-0.14-bri2*0.12,
+        detailMid);
+    }
+    /* puddles in courtyard / galleries / crypt */
+    var puddles=[];
+    [[cx-11,cz+8,2.6],[cx+10.5,cz-12,2.1],[cx-15,cz-3,1.7],[cx+15.5,cz+12,1.9],
+     [cx-17.5,cz+2.4,1.5],[cx+17.5,cz-2.8,1.5],[cx+2.8,cz+5.2,1.6],
+     [gateX+2,gateZ+6,1.8]].forEach(function(pp){
+      var inCrypt=Math.abs(pp[0]-cx)<8&&Math.abs(pp[1]-cz)<8;
+      var pm=dm(new THREE.CircleGeometry(pp[2],20),puddleMat,pp[0],
+        (inCrypt?cy+0.3:cy+0.14),pp[1],-Math.PI/2,0,0,detailNear);
+      pm.castShadow=false;pm.receiveShadow=false;puddles.push(pm);
+    });
+    /* vegetation: moss, grass in cracks, vine cards, roots over stone */
+    var moss2=[],tufts=[],vineCards2=[],rootsOut=[];
+    var mossN2=Math.round(240*Q);
+    for(var msi=0;msi<mossN2;msi++){
+      var mb2=blocks[(r2()*blocks.length)|0];
+      moss2.push({x:mb2.x+(r2()-0.5)*mb2.sx,y:mb2.y+mb2.sy*0.5,
+        z:mb2.z+(r2()-0.5)*mb2.sz,ry:r2()*3,
+        sx:0.35+r2()*0.85,sy:0.12+r2()*0.2,sz:0.35+r2()*0.85,
+        c:tmpColor.setHex([0x4a7d3a,0x5d9440,0x3f7030,0x6da34a][(r2()*4)|0])
+          .multiplyScalar(0.75+r2()*0.5).clone()});
+    }
+    inst(GEO.blob,new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),
+      moss2,detailNear,false);
+    for(var tui=0;tui<Math.round(320*Q);tui++){
+      var tua=r2()*6.28,tud=6+Math.pow(r2(),0.7)*19;
+      var tux=cx+Math.cos(tua)*tud,tuz=cz+Math.sin(tua)*tud*0.8;
+      if(Math.abs(tux-cx)<8.6&&Math.abs(tuz-cz)<8.6)continue;
+      tufts.push({x:tux,y:cy+0.42,z:tuz,rx:(r2()-0.5)*0.5,ry:r2()*3,
+        sx:0.7+r2()*0.8,sy:0.55+r2()*0.7,sz:1,
+        c:tmpColor.setHex(0x55883c).multiplyScalar(0.75+r2()*0.55).clone()});
+    }
+    inst(GEO.card,MAT.fernCard,tufts,detailNear,false);
+    for(var vci=0;vci<Math.round(190*Q);vci++){
+      var vca=r2()*6.28,vcd=5+r2()*18;
+      vineCards2.push({x:cx+Math.cos(vca)*vcd,
+        y:cy+1.2+r2()*7.5,z:cz+Math.sin(vca)*vcd*0.8,
+        rx:(r2()-0.5)*1.2,ry:r2()*6.28,rz:(r2()-0.5)*1,
+        sx:1.1+r2()*1.5,sy:1.4+r2()*1.9,sz:1,
+        c:tmpColor.setHex(0x3e7d32).multiplyScalar(0.7+r2()*0.6).clone()});
+    }
+    inst(GEO.card,MAT.leafCard,vineCards2,detailNear,false);
+    for(var roi=0;roi<Math.round(64*Q);roi++){
+      var roa=r2()*6.28,rod=8+r2()*15;
+      var rox=cx+Math.cos(roa)*rod,roz=cz+Math.sin(roa)*rod*0.8;
+      rootsOut.push({x:rox,y:cy+2.6+r2()*3.4,z:roz,
+        rx:Math.PI+(r2()-0.5)*0.7,rz:(r2()-0.5)*0.7,
+        sx:0.2+r2()*0.3,sy:2.2+r2()*3.2,sz:0.2+r2()*0.3,
+        c:tmpColor.setHex(0x7a6a50).multiplyScalar(0.8+r2()*0.4).clone()});
+    }
+    inst(GEO.branch,MAT.bark,rootsOut,detailMid);
+    /* saplings growing from tower tops */
+    towerTops.forEach(function(tt,ti2){
+      if(ti2%2)return;
+      var sap=new THREE.Group();sap.position.copy(tt);sap.position.y-=0.4;
+      var trunk=new THREE.Mesh(GEO.branch,MAT.bark);
+      trunk.scale.set(0.34,2.6,0.34);trunk.castShadow=true;sap.add(trunk);
+      for(var sci=0;sci<6;sci++){
+        var card=new THREE.Mesh(GEO.card,MAT.leafCard);
+        card.position.set((r2()-0.5)*2.2,2.4+r2()*1.3,(r2()-0.5)*2.2);
+        card.rotation.set((r2()-0.5)*1.2,r2()*6.28,(r2()-0.5)*1);
+        card.scale.set(2.1,1.8,1);sap.add(card);
+      }
+      detailMid.add(sap);
+    });
+    /* fireflies / dust inside crypt + shrine */
+    function makeMotes(n,box,color,size){
+      var pos=new Float32Array(n*3);
+      for(var i=0;i<n;i++){
+        pos[i*3]=box[0]+(r2()-0.5)*box[3];
+        pos[i*3+1]=box[1]+r2()*box[4];
+        pos[i*3+2]=box[2]+(r2()-0.5)*box[5];
+      }
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+      var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,
+        size:size,map:softDiscTex,transparent:true,opacity:0.7,
+        depthWrite:false,blending:THREE.AdditiveBlending}));
+      pts.frustumCulled=false;detailNear.add(pts);return pts;
+    }
+    var cryptMotes=makeMotes(Math.round(90*Q),[cx,cy+0.5,cz,13,1.9,13],0xb8ffb0,0.11);
+    var shrineMotes=makeMotes(Math.round(50*Q),[cx,platY+0.4,cz,4.6,3.2,4.6],0xffe9b8,0.1);
+    /* extra light shafts into shrine door + crypt door */
+    var shafts=[];
+    [[cx,platY+2.6,cz+3.4,0.62],[cx-3.5,cy+1.7,cz+9.4,0.55],
+     [cx-17.5,cy+2.6,cz+1,0.5],[cx+17.5,cy+2.6,cz-1,0.5]].forEach(function(sh){
+      var sm=new THREE.Mesh(new THREE.PlaneGeometry(1.7,6.5),
+        new THREE.MeshBasicMaterial({color:0xfff2c4,transparent:true,opacity:0.06,
+          depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+      sm.position.set(sh[0],sh[1],sh[2]);sm.rotation.z=sh[3];sm.rotation.y=0.5;
+      sm.renderOrder=8;detailNear.add(sm);shafts.push(sm);
+    });
+
+    /* ---------- locked doors (key puzzle) ---------- */
+    var doors={};
+    function doorSolid(id,x0,x1,z0,z1,y0,y1,inner){
+      var b={x0:x0,x1:x1,z0:z0,z1:z1,y0:y0,y1:y1,door:id,inner:inner};
+      RUIN_SOLIDS.push(b);return b;
+    }
+    /* outer gate: twin timber doors in the gateway */
+    var gateGrp=new THREE.Group();gateGrp.position.set(gateX,cy,gateZ);g.add(gateGrp);
+    var gateLeaves=[];
+    [-1,1].forEach(function(gs){
+      var pivot=new THREE.Group();pivot.position.set(gs*1.95,0,0);
+      var leaf=new THREE.Mesh(new THREE.BoxGeometry(1.9,4.3,0.18),MAT.woodDark);
+      leaf.position.set(-gs*0.95,2.15,0);leaf.castShadow=true;leaf.receiveShadow=true;
+      pivot.add(leaf);
+      for(var pli=0;pli<4;pli++){
+        var plank=new THREE.Mesh(new THREE.BoxGeometry(0.4,4.3,0.06),MAT.wood);
+        plank.position.set(-gs*(0.28+pli*0.46),2.15,0.13);pivot.add(plank);
+      }
+      [0.7,2.15,3.6].forEach(function(by){
+        var band=new THREE.Mesh(new THREE.BoxGeometry(1.86,0.22,0.07),bronzeMat);
+        band.position.set(-gs*0.95,by,0.15);pivot.add(band);
+      });
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.24,0.045,8,18),bronzeMat);
+      ring.position.set(-gs*0.32,2.1,0.24);pivot.add(ring);
+      gateGrp.add(pivot);gateLeaves.push({pivot:pivot,side:gs});
+    });
+    var gateLock=dm(new THREE.BoxGeometry(0.42,0.55,0.16),bronzeMat,
+      gateX,cy+2.05,gateZ+0.28,0,0,0,detailMid);
+    dm(new THREE.CylinderGeometry(0.09,0.09,0.1,10),
+      new THREE.MeshStandardMaterial({color:0x2a2018,roughness:0.6}),
+      gateX,cy+2.12,gateZ+0.38,Math.PI/2,0,0,detailMid);
+    doorSolid("gate",gateX-2.0,gateX+2.0,gateZ-0.5,gateZ+0.5,cy,cy+4.3,
+      {axis:"z",val:gateZ-0.6,less:true});
+    doors.gate={leaves:gateLeaves,lock:gateLock,openT:hunt.doors.gate?1:0,
+      x:gateX,y:cy+2,z:gateZ};
+    /* barred east side-gap */
+    var bars=[];
+    for(var ebi=0;ebi<7;ebi++)
+      bars.push({x:cx+W,y:cy+0.2,z:cz+D*0.3-1.5+ebi*0.5,sy:3.4});
+    var barGeo=new THREE.CylinderGeometry(0.055,0.055,1,7);barGeo.translate(0,0.5,0);
+    inst(barGeo,bronzeMat,bars,detailMid);
+    ruinSolid(cx+W-0.5,cx+W+0.5,cz+D*0.3-1.8,cz+D*0.3+1.8,cy,cy+3.4);
+    /* shrine stone door (slides sideways) */
+    var shrineDoor=dm(new THREE.BoxGeometry(2.05,3.5,0.34),carvedMat,
+      cx,platY+1.75,cz+3.2,0,0,0,detailMid);
+    doorSolid("shrine",cx-1.05,cx+1.05,cz+2.85,cz+3.55,platY,platY+3.5,
+      {axis:"z",val:cz+2.8,less:true});
+    doors.shrine={slab:shrineDoor,closedX:cx,openX:cx+2.05,
+      openT:hunt.doors.shrine?1:0,x:cx,y:platY+1.8,z:cz+3.2};
+    if(hunt.doors.shrine)shrineDoor.position.x=cx+2.05;
+    /* crypt stone door */
+    var cryptDoor=dm(new THREE.BoxGeometry(2.1,2.55,0.36),carvedMat,
+      cx-3.5,cy+1.28,cz+8.5,0,0,0,detailMid);
+    dm(new THREE.BoxGeometry(2.9,0.5,0.7),stoneMat,cx-3.5,cy+2.78,cz+8.55,0,0,0,detailMid);
+    doorSolid("crypt",cx-4.6,cx-2.4,cz+8.05,cz+8.95,cy,cy+2.6,
+      {axis:"z",val:cz+8.0,less:true});
+    doors.crypt={slab:cryptDoor,closedX:cx-3.5,openX:cx-1.45,
+      openT:hunt.doors.crypt?1:0,x:cx-3.5,y:cy+1.4,z:cz+8.5};
+    if(hunt.doors.crypt)cryptDoor.position.x=cx-1.45;
+    /* treasure cage bars (lift up) + ruby chest inside */
+    var cageGrp=new THREE.Group();crypt.add(cageGrp);
+    var cageBars=[];
+    for(var cbi=0;cbi<11;cbi++){
+      cageBars.push({x:cx-3.1+cbi*0.62,y:cy+0.28,z:cz-2.35,sy:2.25});
+    }
+    inst(barGeo,bronzeMat,cageBars,cageGrp);
+    var cageRail=dm(new THREE.BoxGeometry(6.6,0.16,0.16),bronzeMat,
+      cx,cy+2.5,cz-2.35,0,0,0,cageGrp);
+    var cageLock=dm(new THREE.BoxGeometry(0.36,0.46,0.14),goldMat,
+      cx,cy+1.35,cz-2.22,0,0,0,cageGrp);
+    doorSolid("cage",cx-3.3,cx+3.3,cz-2.65,cz-2.05,cy,cy+2.6,
+      {axis:"z",val:cz-2.7,less:true});
+    doors.cage={group:cageGrp,lock:cageLock,baseY:0,
+      openT:hunt.doors.cage?1:0,x:cx,y:cy+1.4,z:cz-2.35};
+    if(hunt.doors.cage)cageGrp.position.y=2.3;
+    var rubyChest=chest(cx,cy+0.28,cz-4.55,0,!!hunt.doors.treasure);
+    doors.treasure={chest:rubyChest,openT:hunt.doors.treasure?1:0,
+      x:cx,y:cy+0.9,z:cz-4.55};
+    /* ruby key waits in the west gallery statue's hands */
+    registerKeySite("ruby",cx-19.2,cy+1.75,cz-1.6,g);
+    /* door interacts */
+    registerDoorInteract("gate",gateX,cy+2,gateZ,3.4);
+    registerDoorInteract("shrine",cx,platY+1.8,cz+3.6,3.2);
+    registerDoorInteract("crypt",cx-3.5,cy+1.4,cz+9.1,3.4);
+    registerDoorInteract("cage",cx,cy+1.4,cz-1.8,3.2);
+    registerDoorInteract("treasure",cx,cy+0.9,cz-3.9,3.0);
+
+    if(ruinsAnim){
+      ruinsAnim.detailNear=detailNear;ruinsAnim.detailMid=detailMid;
+      ruinsAnim.flames=flames;ruinsAnim.torchLights=torchLights;
+      ruinsAnim.cryptMotes=cryptMotes;ruinsAnim.shrineMotes=shrineMotes;
+      ruinsAnim.puddles=puddles;ruinsAnim.shafts=shafts;
+      ruinsAnim.doors=doors;
+    }
+  })();
+
+  /* ---- hidden key sites: ancient tree, pond chest, stone circle, nest ---- */
+  (function buildKeySites(){
+    var r3=mulberry32(777001);
+    var stoneMat2=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,
+      bumpScale:0.4,roughness:0.96});
+    var carvedMat2=new THREE.MeshStandardMaterial({map:carvedTex,
+      bumpMap:carvedTex,bumpScale:0.5,roughness:0.94});
+    function km(geo,mat,x,y,z,rx,ry,rz){
+      var m=new THREE.Mesh(geo,mat);
+      m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+      m.castShadow=true;m.receiveShadow=true;worldGroup.add(m);return m;
+    }
+    /* bronze: platform in the branches of an ancient tree NW of the pond */
+    var tx=-58,tz=118,ty=groundH(tx,tz);
+    var trunk=km(GEO.trunk,MAT.bark,tx,ty-0.2,tz,0,0.7,0);
+    trunk.scale.set(2.6,13.5,2.6);
+    for(var bi3=0;bi3<6;bi3++){
+      var ba=bi3/6*Math.PI*2+0.4;
+      var br=km(GEO.branch,MAT.bark,tx,ty+8.6+bi3*0.55,tz,0,0,0);
+      br.scale.set(0.85,6.4,0.85);
+      br.rotation.set(Math.cos(ba)*0.95,0,Math.sin(ba)*0.95);
+      for(var ci4=0;ci4<4;ci4++){
+        var card=km(GEO.card,MAT.leafCard,
+          tx+Math.sin(ba)*(3.4+ci4*1.1)+(r3()-0.5)*2,
+          ty+11.4+ci4*0.7+r3(),tz+Math.cos(ba)*(3.4+ci4*1.1)+(r3()-0.5)*2,
+          (r3()-0.5)*1.2,r3()*6.28,(r3()-0.5)*1);
+        card.scale.set(5.2,4.2,1);card.castShadow=false;
+      }
+    }
+    for(var ri3=0;ri3<7;ri3++){
+      var ra3=ri3/7*Math.PI*2;
+      var root=km(GEO.branch,MAT.bark,tx,ty+2.4,tz,0,0,0);
+      root.scale.set(0.55,4.6,0.55);
+      root.rotation.set(Math.cos(ra3)*1.15,0,Math.sin(ra3)*1.15);
+    }
+    /* wooden platform + ladder + hanging key under its edge */
+    for(var pli2=0;pli2<6;pli2++)
+      km(new THREE.BoxGeometry(0.62,0.12,3.4),pli2%2?MAT.wood:MAT.woodDark,
+        tx+1.6+pli2*0.64,ty+5.6,tz+0.4,0,0.06,0);
+    km(new THREE.BoxGeometry(3.9,0.14,0.3),MAT.woodDark,tx+3.2,ty+5.42,tz-1.1);
+    km(new THREE.BoxGeometry(3.9,0.14,0.3),MAT.woodDark,tx+3.2,ty+5.42,tz+1.9);
+    for(var ldi=0;ldi<8;ldi++)
+      km(new THREE.CylinderGeometry(0.05,0.05,0.85,6),MAT.wood,
+        tx+4.9,ty+0.7+ldi*0.66,tz+2.15,0,0,Math.PI/2);
+    km(new THREE.CylinderGeometry(0.06,0.06,5.6,6),MAT.woodDark,
+      tx+4.5,ty+2.8,tz+2.15,0,0,0.1);
+    km(new THREE.CylinderGeometry(0.06,0.06,5.6,6),MAT.woodDark,
+      tx+5.3,ty+2.8,tz+2.15,0,0,0.1);
+    km(new THREE.CylinderGeometry(0.02,0.02,2.6,5),MAT.woodDark,
+      tx+3.4,ty+4.3,tz+2.0);
+    km(new THREE.BoxGeometry(0.85,0.55,0.6),MAT.woodDark,tx+2.2,ty+5.95,tz-0.6,0,0.4,0);
+    registerKeySite("bronze",tx+3.4,ty+2.75,tz+2.0,worldGroup);
+    monkeyAnchors.push(new THREE.Vector3(tx,ty+10.5,tz));
+
+    /* silver: sunken chest in the pond */
+    var px=-16.5,pz=12.5,py=groundH(-13,16)+0.1;
+    var chestG=new THREE.Group();chestG.position.set(px,py-0.52,pz);
+    chestG.rotation.y=0.7;worldGroup.add(chestG);
+    var cbase=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.68,0.92),MAT.woodDark);
+    cbase.position.y=0.34;cbase.castShadow=true;chestG.add(cbase);
+    var clid=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.2,0.96),MAT.wood);
+    clid.position.set(0,0.86,-0.55);clid.rotation.x=-1.9;chestG.add(clid);
+    [-0.48,0.48].forEach(function(bx2){
+      var band=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.72,0.96),
+        new THREE.MeshStandardMaterial({color:0x6d7a72,metalness:0.7,roughness:0.5}));
+      band.position.set(bx2,0.34,0);chestG.add(band);
+    });
+    for(var coi=0;coi<14;coi++){
+      var coin=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.025,9),
+        new THREE.MeshStandardMaterial({color:0xc8ccd4,metalness:0.85,roughness:0.3}));
+      coin.position.set((r3()-0.5)*0.95,0.7+r3()*0.12,(r3()-0.5)*0.6);
+      coin.rotation.set(r3()*0.8,r3()*3,r3()*0.8);chestG.add(coin);
+    }
+    registerKeySite("silver",px,py+0.42,pz,worldGroup);
+
+    /* gold: stone circle east of the stream */
+    var gx2=152,gz2=-42,gy=groundH(gx2,gz2);
+    for(var sci2=0;sci2<11;sci2++){
+      var sa=sci2/11*Math.PI*2;
+      var sx2=gx2+Math.cos(sa)*7.5,sz2=gz2+Math.sin(sa)*7.5;
+      var fallen=sci2===4||sci2===8;
+      var st2=km(new THREE.BoxGeometry(1.15,3.4+r3()*1.3,0.85),
+        sci2%3?stoneMat2:carvedMat2,sx2,
+        groundH(sx2,sz2)+(fallen?0.55:1.55),sz2,
+        fallen?1.35:(r3()-0.5)*0.14,-sa+Math.PI/2,(r3()-0.5)*0.12);
+      st2.castShadow=true;
+      if(sci2%2===0&&!fallen)
+        km(new THREE.BoxGeometry(1.5,0.42,1.05),stoneMat2,
+          gx2+Math.cos(sa+0.28)*7.5,groundH(sx2,sz2)+3.35+r3()*0.7,
+          gz2+Math.sin(sa+0.28)*7.5,0,-sa,(r3()-0.5)*0.1);
+    }
+    km(new THREE.CylinderGeometry(1.25,1.55,0.85,11),carvedMat2,gx2,gy+0.42,gz2);
+    km(new THREE.CylinderGeometry(0.85,1.05,0.5,11),stoneMat2,gx2,gy+1.08,gz2);
+    for(var msi2=0;msi2<26;msi2++){
+      var ma=r3()*6.28,md=2+r3()*8.5;
+      var moss=km(GEO.blob,new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),
+        gx2+Math.cos(ma)*md,groundH(gx2+Math.cos(ma)*md,gz2+Math.sin(ma)*md)+0.16,
+        gz2+Math.sin(ma)*md,0,r3()*3,0);
+      moss.scale.set(0.5+r3()*0.8,0.22,0.5+r3()*0.8);
+      moss.material=moss.material.clone();
+      moss.material.color.setHex(0x4a7d3a).multiplyScalar(0.8+r3()*0.4);
+      moss.castShadow=false;
+    }
+    registerKeySite("gold",gx2,gy+1.85,gz2,worldGroup);
+
+    /* jade: great bird nest on rocks west of the waterfall */
+    var nx=FALLS.x-15,nz=FALLS.z+17,ny=groundH(nx,nz);
+    for(var rki=0;rki<6;rki++){
+      var rock=km(GEO.rock,MAT.rock,nx+(r3()-0.5)*2.4,
+        ny+0.5+rki*0.52,nz+(r3()-0.5)*2.4,r3()*3,r3()*3,r3()*3);
+      rock.scale.set(1.7-rki*0.16,1.25-rki*0.1,1.7-rki*0.16);
+    }
+    var nestY=ny+3.85;
+    var nest=km(new THREE.TorusGeometry(0.95,0.42,9,18),
+      new THREE.MeshStandardMaterial({color:0x7a5c38,roughness:1,flatShading:true}),
+      nx,nestY,nz,Math.PI/2,0,0);
+    nest.scale.set(1,1,0.62);
+    for(var twi=0;twi<22;twi++){
+      var ta2=r3()*6.28;
+      var twig=km(GEO.branch,MAT.bark,nx+Math.cos(ta2)*0.95,nestY+0.12,
+        nz+Math.sin(ta2)*0.95,0,0,0);
+      twig.scale.set(0.09,1.15,0.09);
+      twig.rotation.set(Math.cos(ta2)*1.35,0,Math.sin(ta2)*1.35);
+      twig.castShadow=false;
+    }
+    [[-0.4,0.15],[0.35,-0.3],[0.05,0.45]].forEach(function(ep){
+      var egg=km(new THREE.SphereGeometry(0.3,11,9),
+        new THREE.MeshStandardMaterial({color:0xe9e2cf,roughness:0.55,
+          flatShading:true}),nx+ep[0],nestY+0.3,nz+ep[1]);
+      egg.scale.set(0.85,1.12,0.85);
+    });
+    registerKeySite("jade",nx+0.15,nestY+0.62,nz-0.1,worldGroup);
+
+    /* riddle tablets: entrance + ruins causeway */
+    function tablet(x,z,ry){
+      var ty2=groundH(x,z);
+      km(new THREE.BoxGeometry(1.5,0.5,0.9),stoneMat2,x,ty2+0.25,z,0,ry,0);
+      var slab=km(new THREE.BoxGeometry(1.35,2.0,0.24),carvedMat2,
+        x,ty2+1.45,z,-0.09,ry,0.03);
+      km(GEO.blob,new THREE.MeshStandardMaterial({color:0x4a7d3a,roughness:1,
+        flatShading:true}),x+0.5,ty2+2.35,z,0,ry,0).scale.set(0.55,0.24,0.4);
+      return slab;
+    }
+    tablet(entranceX()+3.4,ENTRANCE.z-6,-0.5);
+    tablet(RUINS.gateX+11.5,RUINS.gateZ+16.5,0.7);
+    tablet(gx2+10.5,gz2+4,-0.9);
   })();
 
   /* ---- hanging vines and lianas through the forest ---- */
@@ -5521,6 +6592,8 @@ function buildPayload(savedAt){
       radius:fly.radius,theta:fly.theta,phi:fly.phi},
     lat:weatherInfo.lat,lon:weatherInfo.lon,label:weatherInfo.label,
     found:Object.keys(foundSet),foundAt:foundAt,
+    hunt:{keys:Object.keys(hunt.keys),doors:Object.keys(hunt.doors),
+      mark:Math.round(hunt.mark||0)},
     walked:Math.round(walkedM),
     stats:{walked:Math.round(walkedM),playSec:Math.round(playSec),
       encounters:encounterCount},
@@ -5575,6 +6648,7 @@ function applySaveData(saved){
   player.pos.z=clamp(num(saved.z,ENTRANCE.z+7),-494,494);
   player.yaw=((num(saved.yaw,0)+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
   player.pitch=clamp(num(saved.pitch,-0.05),-1.15,1.25);
+  player.floorY=null;
   if(saved.fly&&typeof saved.fly==="object"&&!Array.isArray(saved.fly)){
     fly.target.set(clamp(num(saved.fly.x,0),-500,500),
       clamp(num(saved.fly.y,5),1,120),clamp(num(saved.fly.z,0),-500,500));
@@ -5586,6 +6660,17 @@ function applySaveData(saved){
     var known={};JOURNAL.forEach(function(j){known[j.id]=true;});
     saved.found.slice(0,96).forEach(function(id){
       if(typeof id==="string"&&known[id])foundSet[id]=true;});
+  }
+  if(saved.hunt&&typeof saved.hunt==="object"&&!Array.isArray(saved.hunt)){
+    var keyIds={bronze:1,silver:1,gold:1,jade:1,ruby:1};
+    var doorIds={gate:1,shrine:1,crypt:1,cage:1,treasure:1};
+    if(Array.isArray(saved.hunt.keys))
+      saved.hunt.keys.slice(0,8).forEach(function(id){
+        if(keyIds[id])hunt.keys[id]=true;});
+    if(Array.isArray(saved.hunt.doors))
+      saved.hunt.doors.slice(0,8).forEach(function(id){
+        if(doorIds[id])hunt.doors[id]=true;});
+    hunt.mark=clamp(num(saved.hunt.mark,0),0,100000000);
   }
   walkedM=clamp(num(saved.walked,0),0,10000000);
   if(saved.stats&&typeof saved.stats==="object"&&!Array.isArray(saved.stats)){
@@ -5640,7 +6725,7 @@ window.addEventListener("pageshow",function(e){
 });
 /* ================= player & camera controls ================= */
 var player={pos:new THREE.Vector3(0,0,ENTRANCE.z+6),yaw:0,pitch:-0.04,bob:0,
-  jumpY:0,vy:0,grounded:true};
+  jumpY:0,vy:0,grounded:true,floorY:null};
 var walkedM=0;
 function doJump(){
   if(state.mode!=="walk"||!player.grounded)return;
@@ -5650,7 +6735,7 @@ var fly={target:new THREE.Vector3(0,5,ENTRANCE.z-30),radius:64,theta:0.5,phi:1.0
 function respawn(){ /* explicit return to the entrance only */
   player.pos.set(entranceX(),0,ENTRANCE.z+7);
   player.yaw=Math.atan2(-(pathX(ENTRANCE.z-30)-player.pos.x),30);
-  player.pitch=-0.05;
+  player.pitch=-0.05;player.floorY=null;
   fly.target.set(player.pos.x,5,player.pos.z-30);
   lastLodPos.set(1e9,0,0);lastChunkX=1e9;
   /* collision data (trees) must cover the player immediately, not next frame */
@@ -5704,6 +6789,12 @@ function joyEnd(e){if(e.pointerId!==joy.id)return;joy.id=null;joy.x=0;joy.y=0;
 joyBase.addEventListener("pointerup",joyEnd);
 joyBase.addEventListener("pointercancel",joyEnd);
 
+document.getElementById("interactBtn").addEventListener("click",doInteract);
+window.addEventListener("keydown",function(e){
+  if(e.key.toLowerCase()==="e"&&currentInteract&&
+     !(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")))
+    doInteract();
+});
 var pointers={},pinchDist=0;
 var cvs=renderer.domElement;
 cvs.addEventListener("pointerdown",function(e){
@@ -5793,12 +6884,22 @@ function stepPlayer(dt){
     player.pos.z=clamp(player.pos.z,-494,494);
     walkedM+=speed*len*dt;
   }
+  if(player.floorY===null)
+    player.floorY=ruinFloorY(player.pos.x,player.pos.z,groundH(player.pos.x,player.pos.z));
+  collideRuins(player.pos,player.floorY);
+  var targetFloor=ruinFloorY(player.pos.x,player.pos.z,player.floorY);
+  var floorRate=targetFloor>player.floorY?7.5:10;
+  player.floorY+=(targetFloor-player.floorY)*Math.min(1,dt*floorRate);
+  if(Math.abs(targetFloor-player.floorY)<0.012)player.floorY=targetFloor;
 }
 function placeCamera(dt){
   if(state.mode==="walk"){
     var bobY=REDUCED?0:Math.sin(player.bob)*0.045;
+    if(player.floorY===null)
+      player.floorY=ruinFloorY(player.pos.x,player.pos.z,
+        groundH(player.pos.x,player.pos.z));
     camera.position.set(player.pos.x,
-      groundH(player.pos.x,player.pos.z)+1.72+bobY+player.jumpY,player.pos.z);
+      player.floorY+1.72+bobY+player.jumpY,player.pos.z);
     camera.rotation.order="YXZ";
     camera.rotation.set(player.pitch,player.yaw,0);
   }else{
@@ -6163,11 +7264,172 @@ function renderJournal(){
     (n===JOURNAL.length?" — အကုန်တွေ့ပါပြီ 🎉":"");
   document.getElementById("journalFill").style.width=
     Math.round(n/JOURNAL.length*100)+"%";
+  if(typeof renderHunt==="function")renderHunt();
   document.getElementById("walkStats").textContent=
     "🚶 လျှောက်ခဲ့တဲ့ အကွာအဝေး — "+
     (walkedM>=1000?(walkedM/1000).toFixed(2)+" km":Math.round(walkedM)+" m")+
     " · ⏱️ "+Math.floor(playSec/60)+" မိနစ်"+
     " · 🐾 တောကောင်တွေ့ဆုံမှု "+encounterCount+" ကြိမ်";
+}
+/* ================= key hunt UI + interaction ================= */
+function huntHintTier(){
+  var since=playSec-(hunt.mark||0);
+  return since>1500?3:(since>600?2:1);
+}
+function renderHunt(){
+  var bar=document.getElementById("keyBar");
+  if(bar)bar.innerHTML=KEY_DEFS.map(function(k){
+    return '<span class="kSlot'+(hunt.keys[k.id]?" got":"")+
+      '" style="color:'+k.css+'" title="'+k.name+'">🗝️</span>';
+  }).join("");
+  var list=document.getElementById("huntList");
+  if(!list)return;
+  var tier=huntHintTier(),got=0;
+  list.innerHTML=KEY_DEFS.map(function(k){
+    var has=!!hunt.keys[k.id],doorOpen=!!hunt.doors[k.door];
+    if(has)got++;
+    var st=doorOpen?"✓ "+k.doorName+" ပွင့်ပြီး":
+      (has?"🗝️ ရရှိပြီး — "+k.doorName+" ကို ဖွင့်နိုင်ပါပြီ":"မတွေ့သေး");
+    var hint=has?"":('<span class="hint">'+k.clue+
+      (tier>=2?"<br>💡 "+k.hint2:"")+(tier>=3?"<br>🧭 "+k.hint3:"")+"</span>");
+    return '<div class="clueItem"><span style="color:'+k.css+'">🗝️</span> '+
+      "<b>"+k.name+"</b> — "+st+hint+"</div>";
+  }).join("");
+  var hc=document.getElementById("huntCount");
+  if(hc)hc.textContent="သော့ရရှိပြီး "+got+" / "+KEY_DEFS.length+
+    (hunt.doors.treasure?" — ရတနာသေတ္တာ ပွင့်ပါပြီ 🎉":"")+
+    (tier<3&&got<KEY_DEFS.length?
+      " · သဲလွန်စ အဆင့် "+tier+" (ကြာကြာရှာရင် ပိုရှင်းလာပါမယ်)":"");
+}
+var currentInteract=null,interactTimer=0,cryptToastShown=false;
+function interactLabel(it){
+  if(it.kind==="key"){
+    var k=keyDef(it.id);
+    return "🗝️ "+k.name+" ကောက်ယူရန်";
+  }
+  var dd=DOOR_DEFS[it.id],k2=keyDef(dd.key);
+  if(hunt.doors[it.id])return null;
+  if(hunt.keys[dd.key])
+    return "🗝️ "+k2.name+"နဲ့ "+dd.name+" ဖွင့်ရန်";
+  return "🔒 "+dd.name+" — "+k2.name+" လိုပါတယ်";
+}
+function checkInteract(){
+  var btn=document.getElementById("interactBtn");
+  currentInteract=null;
+  if(state.mode!=="walk"||!worldGroup){
+    if(btn)btn.classList.remove("show");
+    return;
+  }
+  var best=null,bd=1e9;
+  for(var i=0;i<INTERACTS.length;i++){
+    var it=INTERACTS[i];
+    if(it.kind==="key"&&hunt.keys[it.id])continue;
+    if(it.kind==="door"&&hunt.doors[it.id])continue;
+    var d=Math.hypot(player.pos.x-it.x,player.pos.z-it.z);
+    var dy=Math.abs((player.floorY||0)+1.4-it.y);
+    if(d<it.r&&dy<3.4&&d<bd){bd=d;best=it;}
+  }
+  currentInteract=best;
+  if(!btn)return;
+  if(best){
+    var label=interactLabel(best);
+    btn.textContent=label;
+    btn.classList.toggle("locked",
+      best.kind==="door"&&!hunt.keys[DOOR_DEFS[best.id].key]);
+    btn.classList.add("show");
+  }else btn.classList.remove("show");
+}
+function doInteract(){
+  var it=currentInteract;
+  if(!it)return;
+  if(it.kind==="key"){
+    var k=keyDef(it.id);
+    hunt.keys[it.id]=true;
+    hunt.mark=playSec;
+    KEY_ANIM.forEach(function(ka){if(ka.id===it.id)ka.mesh.visible=false;});
+    renderHunt();saveState();
+    showToast("🗝️ "+k.name+" ရရှိပါပြီ!"+
+      '<span class="sub">'+k.doorName+" ကို ဖွင့်နိုင်ပါပြီ · ဆက်တင်ထဲက ပဟေဠိမှတ်တမ်းမှာ ကြည့်ပါ</span>",5600);
+    if(state.sound&&AC)keyChime();
+  }else{
+    var dd=DOOR_DEFS[it.id],k2=keyDef(dd.key);
+    if(!hunt.keys[dd.key]){
+      showToast("🔒 "+dd.name+" သော့ခတ်ထားပါတယ်"+
+        '<span class="sub">'+k2.name+" လိုပါတယ် — "+k2.clue+"</span>",5600);
+      if(state.sound&&AC)lockedClunk();
+      return;
+    }
+    hunt.doors[it.id]=true;
+    hunt.mark=playSec;
+    renderHunt();saveState();
+    if(it.id==="treasure"){
+      showToast("🎉 ရတနာသေတ္တာကြီး ပွင့်ပါပြီ!"+
+        '<span class="sub">ရွှေ၊ ပတ္တမြား၊ ကျောက်စိမ်းတွေ အပြည့်ပါ — မြို့ပျက်ရဲ့ လျှို့ဝှက်ချက် ဖော်ထုတ်နိုင်ပါပြီ 🏆</span>',7000);
+    }else{
+      showToast("🔓 "+dd.name+" ပွင့်ပါပြီ!"+
+        '<span class="sub">'+k2.name+" ကို သုံးလိုက်ပါတယ်</span>",5200);
+    }
+    if(state.sound&&AC)doorSound(it.id==="treasure");
+  }
+  checkInteract();
+}
+function keyChime(){
+  var now=AC.currentTime+0.03;
+  [1318.5,1760,2637].forEach(function(f,i){
+    tone(natureGain,f,f,now+i*0.11,0.7,0.045,"sine",0);});
+}
+function lockedClunk(){
+  var now=AC.currentTime+0.03;
+  tone(natureGain,180,90,now,0.22,0.09,"triangle",0);
+  tone(natureGain,2400,1800,now+0.02,0.08,0.02,"square",0);
+}
+function doorSound(big){
+  var now=AC.currentTime+0.03;
+  tone(natureGain,140,70,now,1.1,0.1,"triangle",0);
+  tone(natureGain,520,390,now+0.15,0.5,0.03,"sine",0);
+  if(big)[523.25,659.25,783.99,1046.5].forEach(function(f,i){
+    tone(natureGain,f,f,now+0.25+i*0.16,0.9,0.05,"sine",0);});
+}
+/* ruin ambience: echoing drips in the crypt, stone wind + distant caw */
+var nextRuinSound=0,nextKeyGlint=0;
+function ruinAmbience(inCrypt,dist){
+  if(!AC||!noiseBuf)return;
+  var now=AC.currentTime+0.05;
+  if(inCrypt){
+    /* drip with echo repeats */
+    [0,0.34,0.68].forEach(function(off,i){
+      tone(natureGain,1900-i*260,1200-i*200,now+off,0.16,0.035/(i+1),"sine",
+        (Math.random()-0.5)*0.8);
+    });
+    if(Math.random()<0.4)
+      tone(natureGain,96,72,now,1.6,0.028,"sine",0);   /* deep stone hum */
+    return;
+  }
+  var roll=Math.random();
+  if(roll<0.45){ /* wind sighing through broken stone */
+    var src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    src.playbackRate.value=0.5;
+    var f=AC.createBiquadFilter();f.type="bandpass";
+    f.frequency.setValueAtTime(620,now);
+    f.frequency.exponentialRampToValueAtTime(340,now+1.8);
+    f.Q.value=2.4;
+    var g=AC.createGain();
+    var vol=clamp(0.075-dist*0.0009,0.012,0.075);
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.exponentialRampToValueAtTime(vol,now+0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+2.1);
+    src.connect(f);f.connect(g);g.connect(natureGain);
+    trackNode(src,function(){try{f.disconnect();g.disconnect();}catch(e){}});
+    src.start(now);src.stop(now+2.3);
+  }else if(roll<0.75&&state.time!=="night"){ /* distant crow caw */
+    var pan=Math.random()*1.2-0.6;
+    tone(natureGain,880,620,now,0.16,0.035,"sawtooth",pan);
+    tone(natureGain,840,590,now+0.24,0.18,0.03,"sawtooth",pan);
+  }else{ /* small stones settling */
+    for(var i=0;i<3;i++)
+      tone(natureGain,1500+Math.random()*900,900,now+i*0.13,0.07,0.016,"triangle",
+        (Math.random()-0.5)*1.2);
+  }
 }
 var discoverReadyAt=0;
 function checkDiscoveries(){
@@ -6635,6 +7897,18 @@ function mergeForestData(local,remote){
     encounters:Math.max(stat(local,"encounters"),stat(remote,"encounters"))
   };
   out.walked=out.stats.walked;
+  /* key hunt progress: union of both devices, hint clock keeps the later */
+  var huntKeys={},huntDoors={},huntMark=0;
+  [local,remote].forEach(function(src){
+    var h=obj(src.hunt);
+    (Array.isArray(h.keys)?h.keys:[]).forEach(function(id){
+      if(typeof id==="string"&&id.length<=16)huntKeys[id]=true;});
+    (Array.isArray(h.doors)?h.doors:[]).forEach(function(id){
+      if(typeof id==="string"&&id.length<=16)huntDoors[id]=true;});
+    huntMark=Math.max(huntMark,num(h.mark));
+  });
+  out.hunt={keys:Object.keys(huntKeys),doors:Object.keys(huntDoors),
+    mark:huntMark};
   out.v=1;
   out.savedAt=Math.max(localAt,remoteAt);
   return out;
@@ -7018,6 +8292,7 @@ function initForest(){
   }
   placeCamera(0);
   buildForest();
+  player.floorY=null;placeCamera(0);
   refreshUIFromState();
   renderJournal();
   discoverReadyAt=performance.now()+2600;
@@ -7203,6 +8478,78 @@ function frame(){
         ray.visible=rNear&&rayOp>0;
         ray.material.opacity=rayOp*(0.75+0.25*Math.sin(elapsed*0.4+idx*1.7));
       });
+      /* detail LOD: small stuff only when close, mid detail a bit farther */
+      if(ruinsAnim.detailNear)ruinsAnim.detailNear.visible=rDist<120;
+      if(ruinsAnim.detailMid)ruinsAnim.detailMid.visible=rDist<260;
+      var inCrypt=state.mode==="walk"&&
+        Math.abs(player.pos.x-RUINS.x)<7.6&&Math.abs(player.pos.z-RUINS.z)<7.6&&
+        (player.floorY===null||player.floorY<RUINS.y+2);
+      if(inCrypt&&!cryptToastShown){
+        cryptToastShown=true;
+        showToast("🕯️ မြေအောက်ခန်းထဲ ရောက်ပါပြီ"+
+          '<span class="sub">မီးတိုင်အလင်း၊ ရတနာလှောင်အိမ်နဲ့ ရှေးဟောင်းပလ္လင်ကို ရှာကြည့်ပါ</span>',5200);
+      }
+      if(ruinsAnim.flames&&rDist<70){
+        ruinsAnim.flames.forEach(function(fl,fi){
+          var flick=0.85+0.3*Math.sin(elapsed*11+fi*2.4)+
+            0.12*Math.sin(elapsed*23+fi*5.1);
+          fl.scale.set(flick,0.9+0.35*Math.sin(elapsed*13+fi*3.3),flick);
+          fl.rotation.z=Math.sin(elapsed*7+fi*1.9)*0.14;
+        });
+      }
+      if(ruinsAnim.torchLights){
+        var torchOn=rDist<75;
+        ruinsAnim.torchLights.forEach(function(pl,pi3){
+          var base=pi3<2?26:15;
+          pl.intensity=torchOn?base*(0.86+0.2*Math.sin(elapsed*10+pi3*2.7)+
+            0.08*Math.sin(elapsed*27+pi3)):0;
+        });
+      }
+      if(ruinsAnim.cryptMotes&&rDist<60){
+        ruinsAnim.cryptMotes.rotation.y=elapsed*0.02;
+        ruinsAnim.cryptMotes.material.opacity=
+          state.time==="night"?0.95:0.55;
+        ruinsAnim.shrineMotes.rotation.y=-elapsed*0.03;
+        ruinsAnim.shrineMotes.material.opacity=
+          state.time==="night"?0.4:0.75;
+      }
+      if(ruinsAnim.puddles&&rDist<90){
+        ruinsAnim.puddles.forEach(function(pm,pi4){
+          pm.material.opacity=0.66+0.14*Math.sin(elapsed*1.6+pi4*1.7);
+        });
+      }
+      if(ruinsAnim.shafts){
+        var shaftOp=state.time==="night"?0.015:
+          (state.time==="evening"?0.09:0.06);
+        ruinsAnim.shafts.forEach(function(sm,si){
+          sm.visible=rDist<95;
+          sm.material.opacity=shaftOp*(0.75+0.25*Math.sin(elapsed*0.5+si*2.1));
+        });
+      }
+      /* locked doors ease open once unlocked */
+      if(ruinsAnim.doors){
+        var D=ruinsAnim.doors;
+        ["gate","shrine","crypt","cage","treasure"].forEach(function(did){
+          var door=D[did];if(!door)return;
+          var target=hunt.doors[did]?1:0;
+          if(door.openT!==target){
+            door.openT=clamp(door.openT+(target?dt*0.55:-dt*0.55),0,1);
+            var e=door.openT*door.openT*(3-2*door.openT);
+            if(did==="gate"){
+              door.leaves.forEach(function(lf){
+                lf.pivot.rotation.y=lf.side*e*1.85;});
+              if(door.lock)door.lock.visible=e<0.15;
+            }else if(did==="shrine"||did==="crypt"){
+              door.slab.position.x=lerp(door.closedX,door.openX,e);
+            }else if(did==="cage"){
+              door.group.position.y=e*2.3;
+              if(door.lock)door.lock.visible=e<0.15;
+            }else if(did==="treasure"){
+              door.chest.lid.rotation.x=-e*1.85;
+            }
+          }
+        });
+      }
       if(ruinsAnim.birds){
         /* only now and then, and only as a distant silhouette cue */
         var birdCycle=elapsed%110;
@@ -7249,6 +8596,32 @@ function frame(){
         var gap=state.weather==="rain"?2600:(state.time==="night"?3400:1500);
         nextChirp=nowMs+gap*(0.5+Math.random()*1.3);
       }
+      var ruinDist=Math.hypot(camera.position.x-RUINS.x,
+        camera.position.z-RUINS.z);
+      var inCryptNow=state.mode==="walk"&&
+        Math.abs(player.pos.x-RUINS.x)<7.6&&
+        Math.abs(player.pos.z-RUINS.z)<7.6&&
+        (player.floorY===null||player.floorY<RUINS.y+2);
+      if((inCryptNow||ruinDist<85)&&nowMs>nextRuinSound){
+        ruinAmbience(inCryptNow,ruinDist);
+        nextRuinSound=nowMs+(inCryptNow?2600:5200)+Math.random()*4200;
+      }
+      if(nowMs>nextKeyGlint){
+        var nearestKey=1e9;
+        KEY_ANIM.forEach(function(ka){
+          if(hunt.keys[ka.id])return;
+          nearestKey=Math.min(nearestKey,
+            Math.hypot(player.pos.x-ka.x,player.pos.z-ka.z));
+        });
+        if(nearestKey<20&&state.mode==="walk"){
+          var gnow=AC.currentTime+0.03;
+          tone(natureGain,2093,2093,gnow,0.5,
+            clamp(0.05-nearestKey*0.0018,0.012,0.05),"sine",0);
+          tone(natureGain,2637,2637,gnow+0.14,0.45,
+            clamp(0.035-nearestKey*0.0012,0.008,0.035),"sine",0);
+          nextKeyGlint=nowMs+900+nearestKey*160;
+        }else nextKeyGlint=nowMs+1400;
+      }
       if(streamGainNode){
         var sd=Math.abs(camera.position.x-streamX(camera.position.z));
         streamGainNode.gain.setTargetAtTime(
@@ -7276,6 +8649,27 @@ function frame(){
       document.getElementById("compassDial").style.transform=
         "rotate("+(-heading*180/Math.PI)+"deg)";
     }
+    interactTimer+=dt;
+    if(interactTimer>0.16){
+      interactTimer=0;
+      checkInteract();
+    }
+    KEY_ANIM.forEach(function(ka){
+      if(hunt.keys[ka.id]){ka.mesh.visible=false;return;}
+      var kd=Math.hypot(camera.position.x-ka.x,camera.position.z-ka.z);
+      ka.mesh.visible=kd<130;
+      if(kd<130){
+        ka.mesh.rotation.y=elapsed*1.4+ka.phase;
+        ka.mesh.position.y=ka.y+(REDUCED?0:Math.sin(elapsed*1.8+ka.phase)*0.09);
+        var gl=ka.mesh.userData.glint;
+        if(gl){
+          var pulse=0.42+0.3*Math.sin(elapsed*3.2+ka.phase);
+          gl.material.opacity=kd<26?pulse:0.16;
+          var gs=1.25+0.45*Math.sin(elapsed*3.2+ka.phase);
+          gl.scale.set(gs,gs,1);
+        }
+      }
+    });
     discoverTimer+=dt;
     if(discoverTimer>0.45){
       discoverTimer=0;
