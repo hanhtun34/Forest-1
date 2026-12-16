@@ -1091,7 +1091,7 @@ var DOOR_DEFS={
   cage:{key:"jade",name:"ရတနာလှောင်အိမ်"},
   treasure:{key:"ruby",name:"ရတနာသေတ္တာကြီး"}
 };
-var hunt={keys:{},doors:{},mark:0};
+var hunt={keys:{},doors:{},mark:0,seen:null};
 var INTERACTS=[],KEY_ANIM=[];
 function keyDef(id){for(var i=0;i<KEY_DEFS.length;i++)
   if(KEY_DEFS[i].id===id)return KEY_DEFS[i];return null;}
@@ -1132,6 +1132,31 @@ function registerKeySite(id,x,y,z,parent){
 }
 function registerDoorInteract(id,x,y,z,r){
   INTERACTS.push({kind:"door",id:id,x:x,y:y,z:z,r:r||3.4});
+}
+/* pose a door mesh for openness e (0 shut .. 1 open) */
+function syncDoorVisual(did,door,e){
+  if(!door)return;
+  if(did==="gate"){
+    door.leaves.forEach(function(lf){lf.pivot.rotation.y=lf.side*e*1.85;});
+    if(door.lock)door.lock.visible=e<0.15;
+    if(door.knob)door.knob.visible=e<0.15;
+  }else if(did==="shrine"||did==="crypt"){
+    door.slab.position.x=lerp(door.closedX,door.openX,e);
+  }else if(did==="cage"){
+    door.group.position.y=e*2.3;
+    if(door.lock)door.lock.visible=e<0.15;
+  }else if(did==="treasure"){
+    door.chest.lid.rotation.x=-e*1.85;
+  }
+}
+/* after (re)building the ruins, pose every door from the saved state so an
+   already-unlocked gate/cage does not render shut (or keep its lock) */
+function syncDoorVisualsFromSave(doors){
+  ["gate","shrine","crypt","cage","treasure"].forEach(function(did){
+    var door=doors[did];if(!door)return;
+    door.openT=hunt.doors[did]?1:0;
+    syncDoorVisual(did,door,door.openT);
+  });
 }
 var monkeyAnchors=[];
 var lodNear=0,lodHero=0,lodFar=0,lodRadius=54,heroRadius=25;
@@ -3082,12 +3107,12 @@ function buildForest(){
     });
     var gateLock=dm(new THREE.BoxGeometry(0.42,0.55,0.16),bronzeMat,
       gateX,cy+2.05,gateZ+0.28,0,0,0,detailMid);
-    dm(new THREE.CylinderGeometry(0.09,0.09,0.1,10),
+    var gateKnob=dm(new THREE.CylinderGeometry(0.09,0.09,0.1,10),
       new THREE.MeshStandardMaterial({color:0x2a2018,roughness:0.6}),
       gateX,cy+2.12,gateZ+0.38,Math.PI/2,0,0,detailMid);
     doorSolid("gate",gateX-2.0,gateX+2.0,gateZ-0.5,gateZ+0.5,cy,cy+4.3,
       {axis:"z",val:gateZ-0.6,less:true});
-    doors.gate={leaves:gateLeaves,lock:gateLock,openT:hunt.doors.gate?1:0,
+    doors.gate={leaves:gateLeaves,lock:gateLock,knob:gateKnob,openT:hunt.doors.gate?1:0,
       x:gateX,y:cy+2,z:gateZ};
     /* barred east side-gap */
     var bars=[];
@@ -3139,7 +3164,8 @@ function buildForest(){
     registerDoorInteract("shrine",cx,platY+1.8,cz+3.6,3.2);
     registerDoorInteract("crypt",cx-3.5,cy+1.4,cz+9.1,3.4);
     registerDoorInteract("cage",cx,cy+1.4,cz-1.8,3.2);
-    registerDoorInteract("treasure",cx,cy+0.9,cz-3.9,3.0);
+    registerDoorInteract("treasure",cx,cy+0.9,cz-3.9,2.2);
+    syncDoorVisualsFromSave(doors);
 
     if(ruinsAnim){
       ruinsAnim.detailNear=detailNear;ruinsAnim.detailMid=detailMid;
@@ -6593,7 +6619,8 @@ function buildPayload(savedAt){
     lat:weatherInfo.lat,lon:weatherInfo.lon,label:weatherInfo.label,
     found:Object.keys(foundSet),foundAt:foundAt,
     hunt:{keys:Object.keys(hunt.keys),doors:Object.keys(hunt.doors),
-      mark:Math.round(hunt.mark||0)},
+      mark:Math.round(hunt.mark||0),
+      seen:hunt.seen==null?null:Math.round(hunt.seen)},
     walked:Math.round(walkedM),
     stats:{walked:Math.round(walkedM),playSec:Math.round(playSec),
       encounters:encounterCount},
@@ -6670,7 +6697,12 @@ function applySaveData(saved){
     if(Array.isArray(saved.hunt.doors))
       saved.hunt.doors.slice(0,8).forEach(function(id){
         if(doorIds[id])hunt.doors[id]=true;});
-    hunt.mark=clamp(num(saved.hunt.mark,0),0,100000000);
+    hunt.mark=Math.max(hunt.mark||0,
+      clamp(num(saved.hunt.mark,0),0,100000000));
+    if(typeof saved.hunt.seen==="number"&&isFinite(saved.hunt.seen)){
+      var seenAt=clamp(saved.hunt.seen,0,100000000);
+      hunt.seen=hunt.seen==null?seenAt:Math.max(hunt.seen,seenAt);
+    }
   }
   walkedM=clamp(num(saved.walked,0),0,10000000);
   if(saved.stats&&typeof saved.stats==="object"&&!Array.isArray(saved.stats)){
@@ -7273,8 +7305,18 @@ function renderJournal(){
 }
 /* ================= key hunt UI + interaction ================= */
 function huntHintTier(){
-  var since=playSec-(hunt.mark||0);
+  var base=hunt.mark||0;
+  if(hunt.seen!=null)base=Math.max(base,hunt.seen);
+  else if(!base)return 1; /* clues never viewed yet (incl. pre-puzzle saves
+                             with long lifetime playtime): no spoilers */
+  var since=playSec-base;
   return since>1500?3:(since>600?2:1);
+}
+function markHuntSeen(){
+  if(hunt.seen!=null)return;
+  if(typeof saveReady!=="undefined"&&!saveReady)return; /* pre-load tap */
+  hunt.seen=playSec;
+  if(typeof saveState==="function")saveState();
 }
 function renderHunt(){
   var bar=document.getElementById("keyBar");
@@ -7302,6 +7344,12 @@ function renderHunt(){
       " · သဲလွန်စ အဆင့် "+tier+" (ကြာကြာရှာရင် ပိုရှင်းလာပါမယ်)":"");
 }
 var currentInteract=null,interactTimer=0,cryptToastShown=false;
+/* inside the treasure cage (past its bars at RUINS.z-2.35), crypt level */
+function insideTreasureCage(){
+  return Math.abs(player.pos.x-RUINS.x)<3.4&&
+    player.pos.z<RUINS.z-2.7&&player.pos.z>RUINS.z-5.2&&
+    (player.floorY||0)<RUINS.y+2.0;
+}
 function interactLabel(it){
   if(it.kind==="key"){
     var k=keyDef(it.id);
@@ -7309,6 +7357,8 @@ function interactLabel(it){
   }
   var dd=DOOR_DEFS[it.id],k2=keyDef(dd.key);
   if(hunt.doors[it.id])return null;
+  if(it.id==="treasure"&&!hunt.doors.cage)
+    return "🔒 ရတနာလှောင်အိမ် — ကျောက်စိမ်းသော့ လိုပါတယ်";
   if(hunt.keys[dd.key])
     return "🗝️ "+k2.name+"နဲ့ "+dd.name+" ဖွင့်ရန်";
   return "🔒 "+dd.name+" — "+k2.name+" လိုပါတယ်";
@@ -7325,6 +7375,7 @@ function checkInteract(){
     var it=INTERACTS[i];
     if(it.kind==="key"&&hunt.keys[it.id])continue;
     if(it.kind==="door"&&hunt.doors[it.id])continue;
+    if(it.kind==="door"&&it.id==="treasure"&&!insideTreasureCage())continue;
     var d=Math.hypot(player.pos.x-it.x,player.pos.z-it.z);
     var dy=Math.abs((player.floorY||0)+1.4-it.y);
     if(d<it.r&&dy<3.4&&d<bd){bd=d;best=it;}
@@ -7335,7 +7386,8 @@ function checkInteract(){
     var label=interactLabel(best);
     btn.textContent=label;
     btn.classList.toggle("locked",
-      best.kind==="door"&&!hunt.keys[DOOR_DEFS[best.id].key]);
+      best.kind==="door"&&(!hunt.keys[DOOR_DEFS[best.id].key]||
+        (best.id==="treasure"&&!hunt.doors.cage)));
     btn.classList.add("show");
   }else btn.classList.remove("show");
 }
@@ -7353,7 +7405,22 @@ function doInteract(){
     if(state.sound&&AC)keyChime();
   }else{
     var dd=DOOR_DEFS[it.id],k2=keyDef(dd.key);
+    if(it.id==="treasure"&&!hunt.doors.cage){
+      markHuntSeen();
+      showToast("🔒 ရတနာလှောင်အိမ် သော့ခတ်ထားပါတယ်"+
+        '<span class="sub">ကျောက်စိမ်းသော့ လိုပါတယ် — '+
+        keyDef("jade").clue+"</span>",5600);
+      if(state.sound&&AC)lockedClunk();
+      return;
+    }
+    if(it.id==="treasure"&&!insideTreasureCage()){
+      showToast("🔒 ရတနာသေတ္တာကို လှောင်အိမ်အပြင်က ဖွင့်လို့မရပါဘူး"+
+        '<span class="sub">လှောင်အိမ်ထဲ ဝင်ပြီးမှ ဖွင့်ပါ</span>',5200);
+      if(state.sound&&AC)lockedClunk();
+      return;
+    }
     if(!hunt.keys[dd.key]){
+      markHuntSeen();
       showToast("🔒 "+dd.name+" သော့ခတ်ထားပါတယ်"+
         '<span class="sub">'+k2.name+" လိုပါတယ် — "+k2.clue+"</span>",5600);
       if(state.sound&&AC)lockedClunk();
@@ -7548,6 +7615,7 @@ function openPanel(){
   var panel=$("panel");
   panel.classList.add("open");panel.setAttribute("aria-hidden","false");
   $("menuBtn").setAttribute("aria-expanded","true");
+  markHuntSeen();renderJournal();
   $("closePanel").focus();
 }
 function closePanel(restore){
@@ -7898,7 +7966,7 @@ function mergeForestData(local,remote){
   };
   out.walked=out.stats.walked;
   /* key hunt progress: union of both devices, hint clock keeps the later */
-  var huntKeys={},huntDoors={},huntMark=0;
+  var huntKeys={},huntDoors={},huntMark=0,huntSeen=null;
   [local,remote].forEach(function(src){
     var h=obj(src.hunt);
     (Array.isArray(h.keys)?h.keys:[]).forEach(function(id){
@@ -7906,9 +7974,12 @@ function mergeForestData(local,remote){
     (Array.isArray(h.doors)?h.doors:[]).forEach(function(id){
       if(typeof id==="string"&&id.length<=16)huntDoors[id]=true;});
     huntMark=Math.max(huntMark,num(h.mark));
+    /* latest first-view wins: an older device clock must not spoil hints */
+    if(typeof h.seen==="number"&&isFinite(h.seen))
+      huntSeen=huntSeen==null?h.seen:Math.max(huntSeen,h.seen);
   });
   out.hunt={keys:Object.keys(huntKeys),doors:Object.keys(huntDoors),
-    mark:huntMark};
+    mark:huntMark,seen:huntSeen};
   out.v=1;
   out.savedAt=Math.max(localAt,remoteAt);
   return out;
@@ -8259,6 +8330,13 @@ function syncInit(){
   if(sbSession)syncNow("start");   /* pull + merge on start, never blocks play */
 }
 /* small internal hook so merge/auth-error logic can be unit-tested */
+window.__forestHunt={
+  tier:huntHintTier,insideCage:insideTreasureCage,
+  state:function(){
+    return {keys:Object.keys(hunt.keys),doors:Object.keys(hunt.doors),
+      mark:hunt.mark,seen:hunt.seen,playSec:playSec};
+  }
+};
 window.__forestSync={
   merge:mergeForestData,
   mapError:mapSbError,
@@ -8535,18 +8613,7 @@ function frame(){
           if(door.openT!==target){
             door.openT=clamp(door.openT+(target?dt*0.55:-dt*0.55),0,1);
             var e=door.openT*door.openT*(3-2*door.openT);
-            if(did==="gate"){
-              door.leaves.forEach(function(lf){
-                lf.pivot.rotation.y=lf.side*e*1.85;});
-              if(door.lock)door.lock.visible=e<0.15;
-            }else if(did==="shrine"||did==="crypt"){
-              door.slab.position.x=lerp(door.closedX,door.openX,e);
-            }else if(did==="cage"){
-              door.group.position.y=e*2.3;
-              if(door.lock)door.lock.visible=e<0.15;
-            }else if(did==="treasure"){
-              door.chest.lid.rotation.x=-e*1.85;
-            }
+            syncDoorVisual(did,door,e);
           }
         });
       }
